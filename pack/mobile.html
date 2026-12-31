@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03144e">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Снежная лига · Пульт</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ice:#94efff;--sun:#ffdf60;--sky:#c3e3ff;--ink:#071855}
+body{margin:0;background:#041552;color:white;font:650 16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+#winter{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 42% 85%,#008cfa 0,#063bbc 43%,#051967 68%,#020b38 100%)}
+#winter:before,#winter:after{content:"";position:absolute;inset:-95px 0;background-image:radial-gradient(circle at 23px 43px,#fff 1px,transparent 1.8px),radial-gradient(circle at 67px 7px,#fff9 1px,transparent 2.5px),radial-gradient(circle at 18px 26px,#fff9 .6px,transparent 1px);background-size:139px 103px,165px 176px,57px 49px}
+#winter:after{background-size:211px 195px,89px 112px,91px 83px;opacity:.65;animation:snow 14s linear infinite alternate}
+@keyframes snow{to{transform:translateY(88px)}}
+.hills{position:absolute;bottom:0;left:0;width:100%;height:min(22vh,32vw);z-index:1}
+.page{max-width:480px;position:relative;margin:auto;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header,.connection,.team,.row,button,.eyebrow,.feedback,.winners{display:flex;align-items:center;justify-content:center;gap:8px}
+header{justify-content:space-between;margin:0 2px;gap:4px}
+.brand{font:1000 clamp(15px,4.6vw,21px)/1.2 system-ui,sans-serif;letter-spacing:-.03em;color:white;text-shadow:0 1.5px #69acff,0 3px #031151;display:flex;align-items:center;gap:.22em;-webkit-text-stroke:.035em}
+.brand span{color:var(--sun);text-shadow:0 1.5px #ff8325,0 3px #031151}
+.icon{width:1.28em;height:1.28em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brand .icon{color:var(--ice);width:1.37em;height:1.37em;stroke-width:1.8}
+.connection{font-size:13px;font-weight:700;color:var(--sky);gap:6px;min-height:30px}
+.connection:before{content:"";background:var(--light,#ffd85a);width:8px;height:8px;border-radius:100%;box-shadow:0 0 9px var(--light,#ffd85a)}
+.connection.good{--light:#62ffba}.connection.bad{--light:#ff6078}
+main{margin:auto 0;padding:14px 0 40px}
+.host{display:block;width:158px;max-width:48vw;height:auto;margin:0 auto -14px;position:relative;z-index:1;pointer-events:none;filter:drop-shadow(0 3px 1px #01083d50)}
+.stage{position:relative;background:linear-gradient(158deg,#1549acfa,#0a2e8bf7 45%,#061d6efc);border:1.5px solid #6abaff;border-radius:28px;box-shadow:inset 0 3px 2px #98dcff67,inset 0 -4px 5px #092770,0 5px #031356,0 11px 26px #00104f66;padding:26px clamp(14px,4vw,24px) 20px}
+.stage:before{content:"";position:absolute;inset:0 8% auto;height:1px;background:linear-gradient(90deg,transparent,#fff,transparent)}
+.eyebrow{font-size:13px;font-weight:900;color:var(--sun);letter-spacing:.105em;text-transform:uppercase;margin-bottom:12px}
+.eyebrow .icon{width:17px;height:17px}
+.time-row{display:flex;align-items:center;justify-content:center;gap:14px;margin:-3px 0 11px}
+.time-row .eyebrow{margin:0}
+#clock{display:flex;align-items:center;justify-content:center;gap:5px;flex:none;padding:4px 11px;font-size:24px;line-height:1.15;font-weight:900;font-variant-numeric:tabular-nums;color:#0a1a56;border-radius:12px;background:linear-gradient(#fff28c,#ffcd34);box-shadow:inset 0 1px 2px #fff,0 3px #f3931e}
+#clock .icon{height:21px;width:21px}
+#clock.urgent{background:linear-gradient(#ff4767,#d50635);color:white;box-shadow:inset 0 1px 2px #ffd0cf,0 3px #990133,0 0 16px #fc37505c}
+.answer:disabled{filter:saturate(.4)}
+h1,p{margin:0;text-wrap:pretty}
+h1{font-size:clamp(23px,6.6vw,31px);font-weight:900;letter-spacing:-.025em;line-height:1.16;text-shadow:0 2px 0 #031960;text-wrap:balance;white-space:pre-line}
+p{color:var(--sky);line-height:1.4;margin-top:10px;font-weight:600;white-space:pre-line}
+b{font-weight:850}strong{font-weight:900;color:var(--sun)}
+.roster,.answers{display:grid;grid-template-columns:100%;margin-top:20px;gap:11px}
+button{appearance:none;min-width:0;min-height:52px;padding:8px 12px;color:white;font:800 17px/1.19 system-ui,sans-serif;letter-spacing:-.015em;text-shadow:0 2px 0 #00195455;border-radius:16px;background:linear-gradient(#2c69c7,#1143a6);border:1.5px solid #69acfd;box-shadow:inset 0 2px 2px #ffffff42,0 4px var(--deep,#031755);touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .15s,background .15s}
+button:active:enabled{transform:translateY(3px);box-shadow:none}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+button:disabled{cursor:default}
+.join{text-align:left;justify-content:flex-start;gap:12px}
+.join .icon,.taken{margin-left:auto;color:var(--ice)}
+.taken{font-size:13px}
+.join:disabled{background:#071d66;border-color:#416db6;box-shadow:none;color:#b8d5fd}
+.join:disabled .badge{opacity:.68}
+.badge{background:hsl(var(--h) 95% 73%);color:var(--ink);box-shadow:inset 0 1px 2px #fffa,0 2px 2px #02165a99;text-shadow:none;border-radius:50%;font-weight:950;display:grid;place-items:center;flex:none;width:30px;height:30px;font-size:16px}
+.team{margin:-11px 0 19px;padding-bottom:13px;border-bottom:1px solid #77c0ff50;font-size:16px;font-weight:800;line-height:1.16}
+.team .badge{width:26px;height:26px;font-size:14px}
+#drawingButton{width:100%;margin:16px 0 6px;background:linear-gradient(#59f6ff,#00a7e4);border-color:#acffff;--deep:#006bb0;color:var(--ink);text-shadow:none}
+#drawingWord{display:block;color:var(--sun);font-weight:900;font-size:clamp(25px,7vw,34px);line-height:1.2;margin-top:16px;user-select:none;-webkit-user-select:none}
+.answers{gap:16px;margin:22px 0 12px}
+.answer{position:relative;gap:10px;text-align:left;justify-content:flex-start;padding:12px 15px;min-height:72px;font-size:clamp(20px,5.5vw,25px);font-weight:900;box-shadow:inset 0 3px 1px #ffffff50,0 5px var(--deep),0 9px 10px #02104f73;border-radius:18px}
+.answer .icon{width:32px;height:32px;padding:4px;border-radius:50%;background:#00084636;stroke-width:3}
+[data-vote=yes]{background:linear-gradient(#59f6ff,#07cce7 58%,#00a7e4);border-color:#acffff;--deep:#006bb0;color:#041d5b;text-shadow:0 1px #ffffff60}
+[data-vote=yes] .icon{background:#ffffff80}
+[data-vote=no]{background:linear-gradient(#ff687f,#ff2d50 58%,#ed0b38);border-color:#ff8f9b;--deep:#9e0638}
+.answer[aria-pressed=true]{outline:3px solid var(--sun);outline-offset:2px}
+.answer[aria-pressed=true]:after{content:"✓";color:var(--ink);font-size:18px;line-height:27px;text-align:center;text-shadow:none;margin-left:auto;border-radius:50%;width:27px;height:27px;flex:none;background:var(--sun)}
+.chosen .answer[aria-pressed=false]{background:linear-gradient(#2451a6,#103685);border-color:#4887d3;color:#b0d7ff;text-shadow:none;--deep:#021657}
+.chosen .answer[aria-pressed=false] .icon{background:#ffffff20}
+.feedback{font-size:15px;min-height:44px;color:#d9ecff;margin-top:15px;line-height:1.38}
+.feedback b{color:var(--ice)}
+.note{margin:15px 0 0;color:#ffefb0;font-size:15px;line-height:1.3}
+.note:empty{display:none}
+.big{color:var(--sun);font-size:clamp(31px,9vw,42px)}
+.choice,.winners{border-radius:16px;padding:13px 10px;background:#01145588;margin:18px 0 0}
+.choice b{color:white;display:block;margin-top:4px;font-size:22px;line-height:1.2}
+.winners{display:block;color:white}
+.winners strong{display:block;font-size:14px;letter-spacing:.015em;margin-bottom:5px}
+.winners .icon{vertical-align:text-bottom;margin-right:5px}
+#lost{border-radius:18px;margin:16px 0 0;background:#3a154ffe;border:1px solid #ff7e93;box-shadow:0 6px 12px #020f4444;padding:13px;z-index:2}
+#lost p{font-size:15px;color:#fff4ea;margin:5px 0 12px}
+#lost button{width:100%;min-height:46px}
+#lost:not([hidden])+main .answer,#lost:not([hidden])+main .join{filter:grayscale(.45)}
+@media(max-height:700px),(max-width:355px){
+ .page{padding-left:12px;padding-right:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ .host{width:100px;margin-bottom:-9px}
+ .time-row{gap:10px;margin-bottom:9px}
+ #clock{font-size:21px;padding:3px 9px}
+ main{padding:10px 0 20px}.stage{padding:20px 13px 15px}
+ .eyebrow{margin-bottom:8px;font-size:12px}
+ .team{margin:-4px 0 12px;padding-bottom:10px}
+ .roster{gap:9px;margin-top:15px}
+ .answers{gap:14px;margin:16px 0 10px}.answer{min-height:59px;font-size:20px;padding:10px 12px}
+ .feedback{margin-top:11px;font-size:14px}
+ p{font-size:15px}
+}
+@media(max-height:600px){
+ .host{width:80px;margin-bottom:-7px}
+ main{padding:4px 0 12px}
+ h1{font-size:21px}
+}
+@media(max-height:460px){.host{display:none}main{padding-bottom:0}.answers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#winter:after{animation:none}}
+</style>
+</head>
+<body>
+<div id="winter" aria-hidden="true">
+ <svg class="hills" viewBox="0 0 420 150" preserveAspectRatio="none">
+  <defs>
+   <linearGradient id="drift" x2="0" y2="100%"><stop stop-color="#f8ffff"/><stop offset="1" stop-color="#83caff"/></linearGradient>
+   <g id="tree"><path d="M0 0l-14 28 7-2-15 25 10-2-17 26h58L12 49l10 2L7 26l7 2Z" fill="#144caa"/><path d="M0 0l-10 20 10-4 10 4Z M-7 26l-10 16 17-5 17 5-10-16L0 29Z M-12 49l-12 18 24-6 24 6-12-18L0 54Z" fill="#b5ecff"/></g>
+  </defs>
+  <path d="M0 56Q146 146 267 105T420 66V150H0" fill="#6cc9ff"/>
+  <use href="#tree" x="12" y="12"/><use href="#tree" transform="translate(49 61)scale(.62)"/>
+  <use href="#tree" x="400" y="29"/><use href="#tree" transform="translate(362 65)scale(.66)"/>
+  <path d="M0 79C115 87 160 148 275 120S383 88 420 94V150H0" fill="url(#drift)"/>
+  <path d="M0 133Q92 115 205 136T420 114V150H0" fill="#f3fbff"/>
+ </svg>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="flake" viewBox="0 0 24 24"><path id="ray" d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3"/><use href="#ray" transform="rotate(60 12 12)"/><use href="#ray" transform="rotate(120 12 12)"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 15v2"/></symbol>
+  <symbol id="stopwatch" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.5"/><path d="M12 13.5l3-4M9 2h6m-3 0v3m6 2 2-2"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+  <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 01-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10"/></symbol>
+ </defs>
+</svg>
+<div class="page">
+ <header>
+  <div class="brand"><svg class="icon" aria-hidden="true"><use href="#flake"/></svg>СНЕЖНАЯ <span>ЛИГА</span></div>
+  <div class="connection" id="link" role="status">Входим…</div>
+ </header>
+ <div id="lost" role="alert" hidden>
+  <b>Связь с игрой прервалась</b>
+  <p>Проверьте, что телефон и игра в одной сети Wi-Fi. Подключимся автоматически. Если игра перезапущена, отсканируйте новый QR-код.</p>
+  <button id="retry">Повторить сейчас</button>
+ </div>
+ <main>
+  <svg class="host" viewBox="0 0 180 140" aria-hidden="true">
+   <defs>
+    <linearGradient id="coat" x1="20%" y1="0" x2="60%" y2="100%"><stop stop-color="#3c5986"/><stop offset=".6" stop-color="#111e46"/><stop offset="1" stop-color="#040937"/></linearGradient>
+    <linearGradient id="red" x1="20%" y1="0" x2="65%" y2="100%"><stop stop-color="#ff7968"/><stop offset=".48" stop-color="#ff1737"/><stop offset="1" stop-color="#990737"/></linearGradient>
+    <radialGradient id="white" cx=".4" cy=".35" r=".7"><stop stop-color="white"/><stop offset=".7" stop-color="#f8fdff"/><stop offset="1" stop-color="#b0d9fc"/></radialGradient>
+    <g id="eye"><ellipse rx="9" ry="12" fill="#061535"/><ellipse cy="3" rx="7" ry="8" fill="#159cf1"/><ellipse cy="-1" rx="6.4" ry="9" fill="#02092b"/><circle cx="-2.5" cy="-5" r="3" fill="white"/><circle cx="3" cy="2" r="1.5" fill="white"/></g>
+    <path id="shine" d="M0-9Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-9" fill="#ffeb89"/>
+   </defs>
+   <use href="#shine" x="15" y="80"/><use href="#shine" transform="translate(156 42)scale(1.3)"/><use href="#shine" transform="translate(166 60)scale(.5)"/>
+   <path d="M40 125C40 95 59 89 90 89S140 98 140 125" fill="url(#coat)"/>
+   <path d="M43 125Q44 100 59 101H122Q136 104 137 125" fill="url(#red)"/>
+   <path d="M59 113l-5 11m19-8-3 8m40-8 3 8m11-11 5 11" stroke="#ffca59" stroke-width="6"/>
+   <g transform="rotate(-6 90 90)">
+    <ellipse cx="90" cy="78" rx="53" ry="42" fill="url(#coat)" stroke="#77b5f6" stroke-width="1.6"/>
+    <path d="M90 73Q76 56 60 72C36 98 63 116 90 116S144 98 120 72Q104 56 90 73" fill="url(#white)"/>
+    <use href="#eye" x="71" y="84"/><use href="#eye" x="109" y="84"/>
+    <ellipse cx="59" cy="97" rx="8" ry="4" fill="#ffafaf"/><ellipse cx="121" cy="97" rx="8" ry="4" fill="#ffafaf"/>
+    <path d="M78 95Q90 119 102 95" stroke="#ff8f0b" stroke-width="3" fill="#a3212a"/>
+    <path d="M85 102Q90 99 95 102Q90 109 85 102" fill="#ff7677"/>
+    <path d="M76 95Q90 81 104 95Q90 99 76 95" fill="#ffab09" stroke="#f37408" stroke-width="1.5"/>
+    <path d="M85 92q4-3 8-2" stroke="#fff591" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M42 59C51 4 102-11 132 32Q142 46 154 68Q145 72 115 54Z" fill="url(#red)" stroke="#ff9588" stroke-width="1.5"/>
+    <path d="M61 35Q72 20 98 18" fill="none" stroke="#ff9e8e" stroke-width="4" stroke-linecap="round"/>
+    <path d="M118 33Q116 43 112 46L135 57Z" fill="#ba002a"/>
+    <path d="M36 58Q34 48 46 45Q79 33 130 44Q145 47 142 59Q141 70 132 65Q83 55 48 67Q37 71 36 58" fill="url(#white)"/>
+    <circle cx="149" cy="70" r="14" fill="url(#white)"/>
+   </g>
+   <g id="wing" transform="rotate(17 42 122)"><ellipse cx="42" cy="122" rx="18" ry="13" fill="url(#coat)" stroke="#709be1" stroke-width="1.5"/><path d="M30 120q6-10 18-6" fill="none" stroke="#759aca" stroke-linecap="round" stroke-width="2"/></g>
+   <use href="#wing" transform="translate(180 0)scale(-1 1)"/>
+  </svg>
+  <div class="stage">
+   <div id="panel" aria-live="polite"><h1>Подключаемся…</h1></div>
+   <p class="note" role="status" id="notice"></p>
+  </div>
+ </main>
+</div>
+<script>
+const $ = id => document.getElementById(id)
+const room = location.hash.slice(1)
+const storageKey = 'snow.phone.' + room
+const panel = $('panel')
+const escapeText = text => String(text ?? '').replace(/[&<>]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'}[c]))
+const icon = id => '<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>'
+const eyebrow = (label, symbol='flake') => '<div class="eyebrow">'+icon(symbol)+label+'</div>'
+const heading = (title, body='') => '<h1>'+escapeText(title)+'</h1>'+(body ? '<p>'+escapeText(body)+'</p>' : '')
+const hues = [192,43,332,157,269,14,215,68,300,178]
+const badge = id => id===10 ? icon('flake') : '<span aria-hidden="true" class="badge" style="--h:'+hues[id]+'">'+(id+1)+'</span>'
+const canVote = s => s.phase==='poll' && s.id>=0 && s.id!==s.active && s.eligible && remaining()>0
+const prediction = s => s.choice===true ? s.yes : s.choice===false ? s.no : ''
+const changeText = (node,text) => { if(node.textContent!==text) node.textContent=text }
+let state, lastHTML, flight, queued, timer, ended=false
+let deadline=Infinity, nextSecond
+
+// Keep counting between server updates. A delayed response must not add time.
+function syncClock(data){
+ if(data.phase!=='poll' || !Number.isFinite(data.leftMs)){
+  deadline=Infinity
+  return
+ }
+ const end=performance.now()+Math.max(0,data.leftMs)
+ deadline=state?.phase==='poll' && state.round===data.round ? Math.min(deadline,end) : end
+}
+const remaining = () => Math.max(0,deadline-performance.now())
+function pollHeader(label,symbol){
+ const tag=eyebrow(label,symbol)
+ if(!Number.isFinite(deadline)) return tag
+ return '<div class="time-row">'+tag+'<div id="clock" role="timer" aria-label="Осталось времени" aria-live="off">'+
+  icon('stopwatch')+'<span id="digits"></span></div></div>'
+}
+function drawClock(){
+ clearTimeout(nextSecond)
+ if(!$('clock')) return
+ const ms=remaining()
+ const sec=Math.ceil(ms/1000)
+ changeText($('digits'),Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'))
+ $('clock').classList.toggle('urgent',sec<=5)
+ if(ms>0 && !document.hidden) nextSecond=setTimeout(render,Math.ceil(ms-(sec-1)*1000)+1)
+}
+
+// Use the browser store when possible, and keep the tab usable with storage blocked.
+function savedToken(){
+ for(const name of ['localStorage','sessionStorage']){
+  try { const value=window[name].getItem(storageKey); if(value) return value } catch {}
+ }
+ return ''
+}
+let token = savedToken()
+function remember(value){
+ token=value
+ for(const name of ['localStorage','sessionStorage']){
+  try {
+   if(value) window[name].setItem(storageKey,value)
+   else window[name].removeItem(storageKey)
+  } catch {}
+ }
+}
+function connection(label,css){
+ changeText($('link'),label)
+ $('link').className='connection '+css
+}
+function roster(teams){
+ const available=teams.some(t=>!t.taken)
+ const intro=available ? (teams.length===1&&teams[0].id===10?heading('Тест вдвоём','Нажмите «Гости», чтобы подключить один телефон на двоих.'):heading('Выберите команду','Один телефон на команду')) :
+  heading('Все команды в игре','Чтобы подключить другой телефон, попросите ведущего освободить вашу команду.')
+ return intro+'<div class="roster">'+teams.map(t=>
+  '<button class="join" data-join="'+Number(t.id)+'" '+(t.taken?'disabled':'')+'>'+
+  badge(Number(t.id))+'<span>'+escapeText(t.name)+'</span>'+(t.taken?'<span class="taken">Занято</span>':icon('next'))+'</button>'
+ ).join('')+'</div>'
+}
+function contents(s){
+ if(s.drawingId) return eyebrow('Художник','lock')+heading('Только для подсказчика','Отверните экран от художника. Не называйте слово, объясняйте, как рисовать.')+
+  '<div aria-live="off"><span id="drawingWord" hidden></span><button id="drawingButton" aria-controls="drawingWord" aria-expanded="false">Показать задание</button></div>'+
+  '<p>Задание скроется через 12 секунд. Перед передачей телефона скройте его сами.</p>'
+ if(s.phase==='idle') return eyebrow(s.id===10?'Тест вдвоём':'Пульт команды')+heading('Вы в игре!','Следите за общим экраном. Оставьте эту страницу открытой.')+
+  (s.mode==='drawing'?'':'<p>'+(s.id===10?'Сделайте прогноз на свой результат.':'Пока другая пара готовится, голосуйте вместе. У вашей пары один прогноз.')+'</p>')+
+  (s.mode==='votes'?'':'<p>В «Художнике» телефон берёт тот, кто диктует. Покажите задание только ему.</p>')
+ const mine=prediction(s)
+ if(s.phase==='result'){
+  const winners=s.teams.filter(t=>s.winners.includes(t.id)).map(t=>escapeText(t.name))
+  const won=s.winners.includes(s.id)
+  const missed=s.eligible && !mine
+  const title=won?'Точно! +1 очко':s.id===s.active?'Ваш результат':missed?'Не успели · 0 баллов':'Без бонуса'
+  return eyebrow('Итог прогноза','cup')+'<h1 class="'+(won?'big':'')+'">'+title+'</h1>'+
+   '<p>'+escapeText(s.reason)+'</p>'+
+   (mine ? '<p>Ваш прогноз — <b>«'+escapeText(mine)+'»</b></p>' : s.eligible?'<p>Вы пропустили прогноз.</p>':'')+
+   (winners.length?'<div class="winners"><strong>'+icon('cup')+'Бонус +1</strong>'+winners.join(' · ')+'</div>':'<p><b>Никто не получил бонус</b></p>')
+ }
+ if(s.active===s.id) return (s.phase==='poll'?pollHeader('Прогнозы','lock'):eyebrow('Снежная лига','cup'))+
+  heading('Ваш выход!',s.phase==='poll'?'Зрители делают прогноз. Приготовьтесь к игре!':'Смотрите на общий экран. Удачи!')
+ if(!s.eligible) return eyebrow('Прогнозы зрителей')+heading('Болеем за игроков!','В этом раунде ваша команда пропускает прогноз.')
+ if(s.phase==='lock') return eyebrow('Приём закрыт','lock')+heading(mine?'Прогноз принят':'Не успели · 0 баллов')+
+  (mine?'<p class="choice">Ваш прогноз<b>'+escapeText(mine)+'</b></p>':'<p>Вы пропустили прогноз.</p>')+
+  '<p>Смотрите на общий экран. Итог появится здесь после игры.</p>'
+ if(s.phase!=='poll') return heading('Ждём следующий прогноз')
+ const [title,...detail]=s.question.split('\n')
+ return pollHeader('Ваш прогноз','lock')+heading(title,detail.join('\n'))+
+  '<div class="answers" id="answers">'+
+   '<button class="answer" data-vote="yes">'+icon('up')+'<span>'+escapeText(s.yes)+'</span></button>'+
+   '<button class="answer" data-vote="no">'+icon('down')+'<span>'+escapeText(s.no)+'</span></button>'+
+  '</div><div class="feedback" id="feedback"></div>'
+}
+function render(){
+ if(!state || ended) return
+ const team=state.teams.find(t=>t.id===state.id)
+ const html=team?'<div class="team">'+badge(team.id)+'<span>'+escapeText(team.name)+'</span></div>'+contents(state):roster(state.teams)
+ if(lastHTML!==html){
+  const changedTeam=Boolean(panel.querySelector('.team')) !== Boolean(team)
+  lastHTML=html
+  panel.innerHTML=html
+  if(changedTeam) window.scrollTo(0,0)
+ }
+ const offline=!$('lost').hidden
+ if($('drawingButton')) $('drawingButton').disabled=offline || flight?.op==='reveal'
+ for(const btn of panel.querySelectorAll('[data-join]')){
+  const taken=state.teams.find(t=>t.id===Number(btn.dataset.join)).taken
+  btn.disabled=taken || offline || flight?.op==='join'
+ }
+ drawClock()
+ if(!$('answers')) return
+ const pending=queued || (flight?.op==='vote' ? flight : null)
+ const choice=pending ? pending.choice : state.choice
+ $('answers').classList.toggle('chosen',choice!=null)
+ const expired=remaining()<=0
+ for(const btn of $('answers').children){
+  btn.disabled=offline || expired
+  const pressed=String(choice===(btn.dataset.vote==='yes'))
+  if(pressed!==btn.getAttribute('aria-pressed')) btn.setAttribute('aria-pressed',pressed)
+ }
+ const feedback=offline?'Ожидаем подключения…':pending?'Отправляем прогноз…':
+  expired?(choice==null?'Не успели · 0 баллов':'Время вышло. Прогноз принят.'):choice==null?
+  'Выберите один вариант. За верный прогноз +1 очко.':'Прогноз принят. Можно изменить ответ.'
+ changeText($('feedback'),feedback)
+}
+function noRoom(){
+ hideDrawing()
+ ended=true
+ $('lost').hidden=true
+ $('notice').textContent=''
+ connection('Нет игры','bad')
+ panel.innerHTML=heading(room?'Комната закрыта':'Нужен QR-код','Отсканируйте QR-код подключения с общего экрана.')
+}
+
+// Do not put the word in state, storage, hidden markup or a shared status payload.
+let revealGeneration=0, hideTimer
+function hideDrawing(){
+ revealGeneration++
+ clearTimeout(hideTimer)
+ const word=$('drawingWord'),button=$('drawingButton')
+ if(!word || !button) return
+ word.hidden=true
+ word.textContent=''
+ button.textContent='Показать задание'
+ button.setAttribute('aria-expanded','false')
+}
+function showDrawing(text){
+ const word=$('drawingWord'),button=$('drawingButton')
+ if(document.hidden || !word || !button || !text) return
+ word.textContent=text
+ word.hidden=false
+ button.textContent='Скрыть задание'
+ button.setAttribute('aria-expanded','true')
+ hideTimer=setTimeout(hideDrawing,12000)
+}
+
+// A tap can supersede an old status request. Writes stay in order, even after rapid taps.
+function refresh(){
+ if(!ended && !flight) request({op:'status'})
+}
+async function request(action){
+ const generation=revealGeneration
+ clearTimeout(timer)
+ if(flight) flight.controller.abort()
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),4500)
+ const current=flight={...action,controller}
+ let delay=850
+ try {
+  const res=await fetch('/phone',{
+   method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+   body:JSON.stringify({room,token,...action}),signal:controller.signal
+  })
+  if(!res.ok) throw Error()
+  const data=await res.json()
+  if(flight!==current) return
+  if(!data.ok && data.error==='room') return noRoom()
+  $('lost').hidden=true
+  connection('На связи','good')
+  if(!data.ok){
+   hideDrawing()
+   queued=null
+   if(data.error==='token'){
+    remember('')
+    $('notice').textContent='Выберите команду заново.'
+   }else if(data.error==='taken'){
+    $('notice').textContent='Эту команду уже выбрали. Если это ваша команда, попросите ведущего освободить её.'
+   }else if(data.error==='closed'){
+    deadline=performance.now()
+   }else $('notice').textContent='Обновляем данные игры…'
+   if(action.op!=='status' || data.error==='token') delay=0
+   return
+  }
+  if(action.op==='join') remember(data.token)
+  if(data.id>=0 || state?.id>=0) $('notice').textContent=''
+  syncClock(data)
+  if(data.drawingId!==state?.drawingId) hideDrawing()
+  const {word,...status}=data
+  state=status
+  if(action.op==='reveal' && generation===revealGeneration && data.drawingId===action.drawingId)
+   showDrawing(word)
+ }catch{
+  if(flight!==current) return
+  hideDrawing()
+  queued=null
+  connection('Нет связи','bad')
+  $('lost').hidden=false
+  if(action.op==='join') $('notice').textContent='Если ваша команда окажется занята, попросите ведущего освободить её.'
+  delay=1600
+ }finally{
+  clearTimeout(timeout)
+  if(flight===current && !ended){
+   flight=null
+   const next=queued
+   queued=null
+   if(next && canVote(state) && state.round===next.round && state.choice!==next.choice){
+    request(next)
+   }else{
+    render()
+    if(!document.hidden) timer=setTimeout(refresh,delay)
+   }
+  }
+ }
+}
+panel.addEventListener('click',event=>{
+ const button=event.target.closest('button')
+ if(!button || button.disabled || ended || !state || !$('lost').hidden || flight?.op==='join') return
+ if(button.id==='drawingButton' && state.drawingId){
+  if($('drawingWord').hidden) request({op:'reveal',drawingId:state.drawingId})
+  else hideDrawing()
+ }else if(button.dataset.join && state.id===-1){
+  $('notice').textContent='Подключаем команду…'
+  request({op:'join',id:Number(button.dataset.join)})
+ }else if(button.dataset.vote && canVote(state)){
+  const action={op:'vote',choice:button.dataset.vote==='yes',round:state.round}
+  if(flight?.op==='vote') queued=action
+  else if(state.choice!==action.choice) request(action)
+ }
+ render()
+})
+$('retry').onclick=refresh
+document.addEventListener('visibilitychange',()=>{
+ hideDrawing()
+ if(document.hidden){clearTimeout(timer);clearTimeout(nextSecond)}
+ else {render();refresh()}
+})
+for(const event of ['blur','pagehide','offline']) window.addEventListener(event,hideDrawing)
+window.addEventListener('online',refresh)
+window.addEventListener('pageshow',event=>{if(event.persisted) refresh()})
+window.addEventListener('hashchange',()=>location.reload())
+if(room) refresh()
+else noRoom()
+</script>
+</body>
+</html>

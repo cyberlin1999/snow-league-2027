@@ -1,0 +1,198 @@
+.contestTransition{
+ position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none;
+ --glow:#0266ed;--spark:#72fbff;--top:14rem;--bottom:16rem;
+ --swing:-18deg;--tilt:86deg;--spin:24deg;
+ --brass:linear-gradient(90deg,#8f4717,#ffbf57 12%,#fff7b9 25%,#d78425 48%,#ffd57b 74%,#fff5ba 80%,#a95a13);
+ --bezel:conic-gradient(#ffda8f,#fff7c3 8%,#dda744 16%,#fff19e 23%,#b75412 34%,#fcad41 42%,#fff2aa 47%,#d06c18 55%,#ffd285 67%,#8e430c 74%,#ffcf65 80%,#fff6c5 88%,#ffda8f);
+ animation:ctEnd 1840ms linear both;
+}
+.contestTransition[data-contest="1"]{--glow:#008cbd;--spark:#a3fff5;--top:15rem;--bottom:13rem;--swing:27deg;--tilt:-69deg;--spin:-43deg}
+.contestTransition[data-contest="2"]{--glow:#7932d4;--spark:#ffb9f9;--top:12.8rem;--bottom:13.6rem;--swing:-9deg;--spin:-17deg}
+.contestTransition[data-contest="3"]{--glow:#007c90;--spark:#aeffe2;--top:11.5rem;--bottom:12rem;--swing:17deg;--tilt:-115deg;--spin:38deg}
+.contestTransition[data-contest="4"]{--glow:#b22a8c;--spark:#ffc5ea;--top:11.5rem;--bottom:10.6rem;--swing:-24deg;--tilt:-93deg;--spin:-32deg}
+.contestTransition[data-contest="5"]{--glow:#5839b3;--spark:#ffe29c;--top:14rem;--bottom:11.9rem;--swing:12deg;--tilt:64deg;--spin:72deg}
+.contestTransition svg{stroke:none}
+.ctStudio{
+ position:absolute;inset:0;display:grid;place-items:center;
+ background:radial-gradient(ellipse 64% 79% at 30% 48%,var(--glow),transparent 77%),
+ radial-gradient(ellipse 74% 60% at 70% 54%,#1d4688,#14184b 62%,#090b2e);
+ animation:ctReveal 1840ms linear both;
+}
+/* Painted velvet flats behind crossing shafts of light. */
+.ctVelvet,.ctBeam,.ctDust,.ctBlurLights{position:absolute;inset:0}
+.ctVelvet{
+ background:linear-gradient(90deg,#050624ba,transparent 21% 80%,#080421bf),
+ repeating-linear-gradient(90deg,#010220a6,transparent 6rem,#0101267d 11rem,#13154c38 12rem,#01032c8f 14rem,#ffffff17 19rem,#010221c2 23rem);
+ mask-image:linear-gradient(#000 0%,#0003 47%,#000a 84%);
+}
+.ctBeam{
+ left:-41%;right:auto;top:-9%;width:100%;height:100%;transform-origin:50% 9%;
+ background:radial-gradient(ellipse 8% 5% at 50% 9%,#fff,#ffdd97a8 30%,transparent),
+ conic-gradient(from 180deg at 50% 7%,#ffffef32,transparent 11deg,transparent 346deg,#c4f7ff32 356deg,#ffffef32);
+ mask-image:linear-gradient(transparent,#000 8%,transparent 100%);
+ animation:ctLight 1840ms ease-in-out both;
+}
+.ctRight{left:auto;right:-41%;scale:-1 1;animation-timing-function:ease-out}
+.ctDust{
+ background:
+ radial-gradient(circle at 30% 43%,#feecbc .16rem,transparent .24rem) 0 0/24rem 19rem,
+ radial-gradient(circle at 77% 9%,#fff9 .11rem,transparent .2rem) 0 0/15rem 27rem,
+ radial-gradient(circle at 51% 85%,#fffe .13rem,#ffeba945 .35rem,transparent 1rem) 0 0/37rem 32rem,
+ radial-gradient(circle at 16% 61%,#fff2 .42rem,transparent .8rem) 0 0/47rem 38rem;
+ animation:ctSnow 1840ms linear both;
+}
+svg.ctChains{position:absolute;inset:0;width:100%;height:100%;animation:ctSway 1840ms ease-out both}
+.ctFloor{
+ position:absolute;inset:82% 0 0;
+ background:radial-gradient(ellipse 56% 93% at 50% 0,#a4efff 6%,#586da0 53%,#203159 75%,#100f39 91%),
+ #101333;
+ box-shadow:0 -1.3rem 5rem #5dcaff54,0 -.14rem .7rem #75eaff85;
+}
+.ctSteps,.ctSteps i{
+ position:absolute;left:50%;width:93%;height:98%;bottom:36%;border-radius:50%;transform:translateX(-50%);
+ background:linear-gradient(90deg,#1e4674,#3d6998 19%,#0e2758 51%,#315884 86%,#081842);
+ box-shadow:0 .32rem #ffe793,0 .62rem #b1772c,0 2rem #08153b,0 2.25rem #63e4ff,0 2.65rem #025c80,0 4.7rem 1.2rem #080b27b8;
+}
+.ctSteps i{
+ bottom:29%;width:91%;
+ background:radial-gradient(ellipse 17% 38% at 23% 58%,#00082bbb,transparent 97%),
+ radial-gradient(ellipse 51% 45% at 80% 79%,#ffe69c39,transparent),
+ linear-gradient(90deg,#174485,#376bbc 14%,#214b8f 41%,#17255b 68%,#264286 90%,#182454);
+ box-shadow:inset 0 -.34rem #ffffffda,inset 0 -.7rem 1.2rem #41edffb8,0 .31rem #4ef2ff,0 2.1rem #0f224e,0 2.4rem #ffec9b,0 2.9rem .7rem #020726ce;
+}
+.ctBlurLights{
+ background:
+ radial-gradient(circle at 3% 69%,#ffe3a77a .9rem,transparent 1.42rem),
+ radial-gradient(circle at 7% 83%,#ffcb7a61 2.24rem,transparent 3.2rem),
+ radial-gradient(circle at 13% 91%,#b2ffff57 1.1rem,transparent 1.57rem),
+ radial-gradient(circle at 88% 87%,#ffe5aa42 1rem,transparent 1.6rem),
+ radial-gradient(circle at 96% 76%,#ffe39b52 2.4rem,transparent 3.5rem),
+ radial-gradient(circle at 98% 58%,#fff0bd85 .9rem,transparent 1.46rem);
+ animation:ctSnow 1840ms ease-out both;
+}
+/* A pendulum carries a small rotating illuminated enamel cameo. */
+.ctLogo{display:flex;position:relative;align-items:center;gap:9rem;margin:0 0 4rem}
+.ctMedal{position:relative;width:47rem;aspect-ratio:1;display:grid;place-items:center}
+.ctRays{
+ position:absolute;width:118rem;aspect-ratio:1;
+ background:repeating-conic-gradient(#ddffff27 0deg,transparent 6deg 16deg),radial-gradient(closest-side,var(--spark) 5%,transparent 86%);
+ mask-image:radial-gradient(#000 15%,transparent 63%);
+ animation:ctRays 1840ms ease-out both;
+}
+svg.ctEmblem{
+ position:absolute;width:var(--sz);height:var(--sz);stroke:var(--spark);stroke-width:5;
+ rotate:var(--angle);animation:ctSpray 1260ms calc(300ms + var(--d)) cubic-bezier(.14,.55,.29,.98) both;
+}
+.ctCharm{position:absolute;inset:0;transform-origin:50% -29rem;animation:ctSwing 1840ms linear both}
+.ctWire{
+ position:absolute;left:calc(50% - .32rem);bottom:99%;width:.64rem;height:65rem;background:var(--brass);
+}
+.ctWire:before,.ctWire:after{
+ content:'';position:absolute;bottom:-.9rem;left:50%;transform:translateX(-50%);
+ width:9rem;height:4.6rem;border-radius:1.1rem 1.1rem .45rem .45rem;
+ background:var(--brass);box-shadow:0 -.35rem #ffe690,inset 0 -.48rem 1rem #994316;
+}
+.ctWire:before{width:2.5rem;height:2.9rem;bottom:3rem;border-radius:50%;background:none;border:.57rem solid #ffd878;box-shadow:0 .2rem #8c4516}
+.ctHousing{
+ position:absolute;inset:0;border-radius:50%;background:var(--bezel);
+ box-shadow:inset 0 .32rem #fff7bd,inset 0 -.36rem #ef963c,0 .72rem #a54e16,0 1rem #541d23,0 2.1rem 3rem #03062db0;
+ animation:ctTurn 1840ms ease-out both;
+}
+.ctCase{
+ position:absolute;inset:3%;border-radius:50%;background:linear-gradient(#55372b,#11152d 36%,#080c24 74%,#48322c);
+ box-shadow:0 -.25rem #8a460f,0 .23rem #fffab6,inset 0 0 1rem #180515;
+}
+svg.ctDial{position:absolute;inset:0;width:100%;height:100%;animation:ctLampChase 1840ms ease-out both}
+.ctGlass{position:absolute;inset:7.5%;border-radius:50%;background:var(--bezel);box-shadow:0 .31rem .45rem #0c0401}
+.ctGlass .art{position:absolute;inset:2.1%;width:auto;border-radius:50%;overflow:hidden;box-shadow:inset 0 .62rem 1.3rem #170329a6,inset 0 -.3rem .7rem #fff9}
+.ctGlass .art:before,.ctGlass .art:after{content:'';position:absolute;inset:0}
+.ctGlass .art:before{background:radial-gradient(ellipse 58% 43% at 35% 2%,#ffffff5c,transparent 97%),radial-gradient(closest-side,transparent 76%,#06133333 91%,#ffffff44)}
+.ctGlass .art:after{
+ background:linear-gradient(115deg,transparent 31%,#fff7 46%,#fff1 48% 55%,#fff4 56%,transparent 66%);
+ animation:ctGlint 620ms 475ms ease-in-out both;
+}
+/* Duotone dimensional lettering above a satin ribbon. */
+.ctName{position:relative;width:80rem;text-align:center;white-space:nowrap;text-transform:uppercase;transform:rotate(-3deg) skew(-3deg)}
+.ctTop,.ctBottom{
+ position:relative;font:900 var(--top)/1.01 rubik,system-ui;letter-spacing:-.026em;word-spacing:.105em;
+ color:#f3fcff;-webkit-text-stroke:.8rem #0b1640;paint-order:stroke fill;
+ text-shadow:0 .36rem #baf5ff,0 .73rem #71ade1,0 1.12rem #265089,0 1.45rem #071438,0 2.12rem 1.5rem #030421c9;
+ animation:ctTitle 385ms 110ms cubic-bezier(.15,.83,.22,1.11) both;
+}
+.ctTop:after,.ctBottom:after{
+ content:attr(data-label);position:absolute;inset:0;pointer-events:none;text-shadow:none;-webkit-text-stroke:0;
+ background:linear-gradient(#fff 27%,#f6fcff 52%,#d0eeff 53%,#fff 85%);background-clip:text;color:transparent;
+}
+.ctBottom{
+ color:#ffdf61;font-size:var(--bottom);animation-delay:176ms;
+ text-shadow:0 .37rem #ffa230,0 .75rem #dc6d17,0 1.14rem #9a371b,0 1.45rem #150d32,0 2.12rem 1.5rem #030421c9;
+}
+.ctBottom:after{background-image:linear-gradient(#fff5bc 21%,#ffdf64 51%,#ffc232 52%,#ffdf65 78%)}
+.contestTransition[data-contest="2"] .ctBottom{margin-top:.18em}
+.ctRibbon{position:relative;display:inline-block;margin-bottom:3.8rem;animation:ctRibbon 382ms 40ms ease-out both}
+.ctRibbon:before{
+ content:'';position:absolute;inset:1.75rem -6rem -1.7rem;
+ background:linear-gradient(90deg,#f62349 5%,#7b0e2c 12%,#38031d 15% 85%,#7b0e2c 88%,#f62349 95%);
+ border-block:.23rem solid #ffcb73;
+ clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,87% 100%,79% 50%,21% 50%,13% 100%,0 100%,4% 50%);
+}
+.ctRibbon b{
+ display:block;position:relative;font:850 3rem/1.22 rubik,system-ui;letter-spacing:.13em;color:#fffae8;
+ padding:1.05rem 4rem;border-radius:.78rem;
+ background:linear-gradient(90deg,#53032269,#fff3 17%,transparent 34% 66%,#fff3 83%,#53032269),linear-gradient(#ff6571,#e50c31 50%,#bf072c 94%,#ef355c);
+ border-block:.3rem solid #ffe69c;box-shadow:0 .52rem #8f0b30,0 1rem 1rem #26063277;text-shadow:0 .25rem #961135;
+}
+svg.ctSignet{position:absolute;top:calc(100% + 2.5rem);left:10%;width:80%;height:auto;animation:ctRibbon 531ms 386ms ease-out both}
+.ctFlash{position:absolute;width:9rem;aspect-ratio:1;animation:ctFlash 811ms 462ms ease-in-out both}
+.ctFlash:before,.ctFlash:after{
+ content:'';position:absolute;inset:0;background:radial-gradient(closest-side,#fff 6%,#ffeb8cbc 24%,transparent);
+}
+.ctFlash:after{background:white;clip-path:polygon(50% 0,56% 44%,100% 50%,56% 56%,50% 100%,44% 56%,0 50%,44% 44%)}
+.ctMedal .ctFlash{left:5%;top:2%;width:11rem}
+.ctMedal .ctFlash:last-child{left:76%;top:73%;width:8rem;animation-delay:869ms}
+.ctName .ctFlash{left:calc(50% - 4.5rem);top:calc(100% + 2.6rem);animation-delay:811ms}
+/* A pair of travelling edges split on the centre line and close on cue. */
+.ctWing{
+ position:absolute;inset:0 auto 0 50%;width:7vw;
+ background:linear-gradient(90deg,transparent 0%,#a7ffff5c 22%,#fff 34%,#ffd878 42%,#b65511 48%,#fc9 50%,#6c0b28 50%,#ef1038 68%,#ffcd79 69%,#fffda2 73%,transparent 74%);
+ transform-origin:0 0;animation:ctWings 1840ms linear both;
+}
+.ctWingR{scale:-1 1}
+@keyframes ctEnd{0%,99%{opacity:1}100%{opacity:0}}
+@keyframes ctReveal{0%,100%{clip-path:inset(0 50%)}12%,84%{clip-path:inset(0 -6%)}}
+@keyframes ctWings{
+ 0%,100%{transform:translateX(-50%);opacity:0}
+ 1%,99%{opacity:1}
+ 12%,84%{transform:translateX(calc(56vw - 50%))}
+}
+@keyframes ctLight{0%{transform:rotate(-9deg)}47%{transform:rotate(-52deg)}100%{transform:rotate(-17deg)}}
+@keyframes ctSnow{from{transform:scale(1.01)}to{transform:scale(1.13) rotate(2deg)}}
+@keyframes ctSway{0%{transform:translateY(-29%)}26%{transform:translateY(1.7%)}50%{transform:none}100%{transform:translateY(-1%)}}
+@keyframes ctRays{from{opacity:0;transform:scale(.5) rotate(-22deg)}43%{opacity:.89}to{opacity:.77;transform:scale(1.07) rotate(13deg)}}
+@keyframes ctSpray{
+ from{opacity:0;transform:translateY(-15rem) rotate(calc(0deg - var(--angle) - var(--spin))) scale(.6)}
+ 34%{opacity:1}
+ 73%{opacity:.85}
+ to{opacity:0;transform:translateY(calc(0rem - var(--rad))) rotate(calc(0deg - var(--angle) + var(--spin))) scale(.84)}
+}
+@keyframes ctSwing{
+ 0%{transform:translateY(-76rem) rotate(var(--swing));animation-timing-function:cubic-bezier(.26,.51,.27,.99)}
+ 27%{transform:translateY(1.2rem) rotate(calc(-.17 * var(--swing)));animation-timing-function:ease-in-out}
+ 52%{transform:rotate(calc(.064 * var(--swing)));animation-timing-function:ease-in-out}
+ 79%{transform:rotate(calc(-.022 * var(--swing)));animation-timing-function:ease-in}
+ 100%{transform:translateY(-39rem) rotate(calc(-.54 * var(--swing)))}
+}
+@keyframes ctTurn{
+ from{transform:perspective(91rem) rotateY(var(--tilt)) scale(.97)}
+ 28%{transform:perspective(91rem) rotateY(calc(-.12 * var(--tilt))) scale(1.026)}
+ 54%{transform:perspective(91rem) rotateY(calc(.047 * var(--tilt)))}
+ 85%{transform:perspective(91rem) rotateY(0deg) scale(1.025)}
+ to{transform:perspective(91rem) rotateY(calc(-.8 * var(--tilt)))}
+}
+@keyframes ctLampChase{from{transform:rotate(-51deg)}50%{transform:none}to{transform:rotate(10deg)}}
+@keyframes ctTitle{from{opacity:0;transform:perspective(75rem) translate(15rem,3rem) rotateX(-48deg) scale(.75)}to{opacity:1;transform:none}}
+@keyframes ctRibbon{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}
+@keyframes ctGlint{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+@keyframes ctFlash{0%{transform:rotate(-30deg) scale(0)}35%{transform:rotate(0) scale(1.15)}100%{transform:rotate(30deg) scale(0)}}
+@media(max-aspect-ratio:3/2){.ctLogo{scale:.94}}
+@media(prefers-reduced-motion:reduce){.contestTransition{display:none}}

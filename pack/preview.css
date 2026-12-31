@@ -1,0 +1,46 @@
+.preview #bar,.preview #voicing,.preview #quip{display:none!important}
+.preview main{padding:0 6vw;align-items:flex-end}
+.preview #starHost{pointer-events:none;left:1.5vw!important;top:auto!important;bottom:2vh!important;width:min(34vw,58dvh)!important;height:min(42.5vw,72.5dvh)!important;transform:none!important;animation:hostGreeting .56s ease-out both}
+@keyframes hostGreeting{from{translate:-18vw 18vh;rotate:-18deg}75%{translate:1.5vw -1vh;rotate:4deg}}
+.introShow{width:min(59vw,100rem);background:linear-gradient(150deg,#1d53b1f5,#0e2d79f5 51%,#081d58fa);border:.25rem solid #66b2fc;box-shadow:inset 0 .4rem #64cbff44,0 .9rem #05124c,0 3rem 10rem #020c36cc;border-radius:4rem;padding:4rem 5rem;text-align:center}
+.introShow.textOnly{align-self:center}
+.introShow .over{color:#8bf7ed}
+#introDots{display:flex;gap:.7rem;margin:2.2rem 0 3rem}
+#introDots i{height:.82rem;background:#4566ae;border-radius:1rem;flex:1}
+#introDots i.before{background:#78efe5}
+#introDots i.now{background:#ffdf72;box-shadow:0 0 1.6rem #ffdf7299}
+.sheet{min-height:48rem;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2.2rem;animation:fly .44s ease-out}
+.sheet h2{color:#ffdc66;text-shadow:0 .45rem #733f30,0 .9rem #051953;font-size:5.65rem;letter-spacing:-.16rem}
+.sheet p{font-size:3.14rem;line-height:1.28;text-wrap:balance;min-height:12.2rem}
+.illustration,.prizes,.introVote,.introGames{display:flex;justify-content:center;align-items:center}
+.illustration{min-height:18rem;width:100%}
+.introGames{gap:1.2rem;perspective:80rem}
+.titleGame{width:min(7vw,11rem);border-radius:2.5rem;box-shadow:0 1.15rem #06154f,0 2rem 3rem #072762}
+.titleGame:nth-child(odd){rotate:-5deg;translate:0 -.6rem}
+.titleGame:nth-child(even){rotate:5deg;translate:0 .6rem}
+.prizes{gap:.9rem;flex-wrap:wrap}
+.prizes span{padding:1.1rem 1.3rem;background:linear-gradient(#2c57ab,#0b2162);border:.18rem solid #5e87cb;box-shadow:0 .5rem #081547;border-radius:1.6rem}
+.prizes small,.prizes b{display:block;font-size:2rem}
+.prizes b{font:850 3.65rem rubik}
+.prizes span:first-child,.prizes span:first-child small{background:linear-gradient(#ffdf64,#ffa23d);color:#54240c;border-color:#fff6a6}
+.introVote{gap:3rem;padding:2.4rem 4rem;border:.22rem solid #539ad4;background:#091d54a8;border-radius:3rem;font-size:3rem}
+.introVote b{font:850 5.2rem rubik;color:#ffdf74}
+.introCup{font-size:13rem;line-height:1;color:#ffde65;filter:drop-shadow(0 .8rem #863d20)}
+.sumGames{display:flex;align-items:center;justify-content:center;gap:1rem;width:100%;font-size:3.4rem;color:#91dbff}
+.sumGames .titleGame{width:8rem;border-radius:1.75rem}
+.sumGames .introCup{font-size:10rem}
+.prizes .equalPrize,.prizes .equalPrize small{background:linear-gradient(#ffdf64,#ffa23d);color:#54240c;border-color:#fff6a6}
+.forecastExample{display:flex;align-items:center;justify-content:center;gap:2.5rem;padding:2rem 2.4rem;background:#061b50bd;border-radius:3rem;border:.2rem solid #579ada}
+.forecastExample small{display:block;color:#a6e5ff;font-size:2rem;margin-bottom:.6rem}
+.forecastExample strong{font-size:2.85rem}
+.forecastKeys{display:grid;gap:1rem;font-size:2.4rem}
+.forecastKeys>*{padding:.8rem 1.6rem;border-radius:1.25rem;background:#244486;box-shadow:0 .45rem #071134}
+.forecastKeys b{background:#7effcb;color:#04345d;box-shadow:0 .45rem #018679}
+@media(prefers-reduced-motion:no-preference){
+ .forecastKeys b{animation:forecastTap 3.2s ease-out both}
+ .sumGames .titleGame{animation:unfold .55s both cubic-bezier(.15,1.35,.4,1);animation-delay:calc(var(--i)*.37s)}
+}
+@keyframes forecastTap{0%,44%{background:#244486;color:white;box-shadow:0 .45rem #071134}49%{transform:translateY(.5rem) scale(.93)}54%{transform:scale(1.09)}63%{transform:none}}
+.introShow>.row{margin-top:2rem}
+.introShow>.row button{min-width:17rem}
+@media(prefers-reduced-motion:reduce){.sheet,.preview #starHost{animation:none}}

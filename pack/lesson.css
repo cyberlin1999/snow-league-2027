@@ -1,0 +1,22 @@
+.lesson #bar,.lesson #voicing,.lesson #quip{display:none!important}
+.lesson main{padding:1.75rem 4.7vw 1.75rem 0;align-items:flex-end}
+.lesson #starHost{pointer-events:none;left:1vw!important;top:auto!important;bottom:2vh!important;width:min(32vw,56dvh)!important;height:min(40vw,70dvh)!important;transform:none!important;animation:hostGreeting .56s ease-out both}
+.demoCard{width:min(63vw,106rem);max-height:96dvh;background:linear-gradient(154deg,#144899f2,#080e3cef);border:.22rem solid #659fff;border-radius:4rem;padding:2.5rem 3.25rem;box-shadow:0 1rem #020937,0 1.5rem 3.5rem #0005,inset 0 .45rem #66cbff45;display:grid;gap:1.2rem;justify-items:center;text-align:center}
+.demoCard.textOnly{align-self:center}
+.demoCard h2{color:#ffdc66;text-shadow:0 .5rem #8d3e2e,0 .85rem #071855;line-height:1.15;font-size:4.85rem}
+.demoScene{width:100%;margin-top:.7rem;overflow:hidden;border-radius:2.7rem;border:.22rem solid #72afe2;box-shadow:0 .42rem #051248;background:#081949}
+#demoFrame{display:block;width:100%;height:auto}
+.demoCard p{font-size:2.52rem;line-height:1.28;text-wrap:balance;min-height:9.7rem;display:grid;align-items:center}
+.demoProgress{width:96%;height:.65rem;background:#4267a4;border-radius:4rem;overflow:hidden}
+.demoProgress i{height:100%;display:block;background:linear-gradient(90deg,#61d2ff,#7effcb);transform-origin:left center;transform:scaleX(0)}
+@media(prefers-reduced-motion:no-preference){
+ .introGames .titleGame{animation:deckDance 2.8s ease-in-out infinite both;animation-delay:calc(var(--i)*.37s)}
+ .prizes span{animation:unfold .55s both cubic-bezier(.15,1.35,.4,1);animation-delay:calc(var(--i)*.16s)}
+ .introVote b,.introCup{animation:prizePulse 1.65s ease-in-out infinite}
+ .introOrder .badge{animation:unfold .5s both cubic-bezier(.15,1.35,.4,1);animation-delay:calc(var(--i)*.23s)}
+}
+@keyframes deckDance{0%,55%,100%{transform:translateY(0)}22%{transform:translateY(-1.75rem) scale(1.13) rotateY(18deg);filter:brightness(1.18)}}
+@keyframes unfold{from{transform:translateY(2rem) rotateX(90deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes prizePulse{50%{transform:scale(1.08) rotate(-4deg);filter:brightness(1.2)}}
+.introOrder{display:flex;flex-flow:row wrap;gap:1.4rem;justify-content:center;max-width:84rem}
+.introOrder .badge{width:6.7rem;height:6.7rem;font-size:3.3rem;box-shadow:0 .65rem #06103e}
