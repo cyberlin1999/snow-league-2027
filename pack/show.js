@@ -224,7 +224,7 @@ const chatterSizes=Object.fromEntries(['miss','near','lost','shot','streak','rec
 function liveComment(event){
  if(!host.enabled||!host.frequency||run!=='active'||![0,1,3,4].includes(R.id)||view!=='playing')return
  const now=performance.now()
- if(R.end-now<4800||now<R.commentAt||!speech.paused)return
+ if(R.end-now<4800||now<R.commentAt||!speech.paused||settings.duck)return
  if(event==='shot'&&R.missChain>=2)event='recover'
  if(event==='shot'&&R.chain===3)event='streak'
  if(event==='gift'&&game.hits>=4)event='bag'
@@ -237,7 +237,9 @@ function liveComment(event){
   else return
  }
  if(R.used.includes(event)&&!['miss','shot','gift','box','drift'].includes(event))return
- const k=event==='recover'&&R.missChain===3&&window.teddy?.active()&&window.teddy.groups.bounce?window.teddy.pick('bounce'):event==='foul'&&R.g.fine&&Math.random()<.35?'penalty':variant(event,chatterSizes[event])
+ const moment=window.moments?.live(event)
+ if(event==='gallery'&&!moment)return
+ const k=moment||(event==='recover'&&R.missChain===3&&window.teddy?.active()&&window.teddy.groups.bounce?window.teddy.pick('bounce'):event==='foul'&&R.g.fine&&Math.random()<.35?'penalty':variant(event,chatterSizes[event]))
  R.used.push(event)
  R.commentAt=now+(host.frequency===2?9000:21000)+Math.random()*3400
  window.presenter.live=true

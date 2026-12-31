@@ -16,11 +16,12 @@ foreach ($file in @($compiler, $source, $server, $lan, $routes, $mobile, $html, 
         throw "File not found: $file"
     }
 }
+$packed = Join-Path $dist ([IO.Path]::GetRandomFileName())
 $compilerArgs = @(
     '/nologo', '/target:winexe', '/platform:anycpu', '/optimize+', '/codepage:65001',
     '/reference:System.Windows.Forms.dll', '/reference:System.Web.Extensions.dll', '/reference:System.Management.dll',
     "/win32icon:$icon",
-    "/resource:$html,SnowLeague.GameHtml",
+    "/resource:$packed,SnowLeague.GameHtml.gz",
     "/resource:$mobile,SnowLeague.Mobile",
     "/resource:$routes,SnowLeague.LanRoutes",
     "/out:$exe"
@@ -29,6 +30,19 @@ if ($Public) { $compilerArgs += '/define:PUBLIC_BUILD' }
 $compilerArgs += $source
 $compilerArgs += $server
 $compilerArgs += $lan
-& $compiler @compilerArgs
-if ($LASTEXITCODE -ne 0) { throw "Build failed, csc.exe exit code $LASTEXITCODE" }
+$outputFile = [IO.File]::Open($packed, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
+try {
+    try {
+        # An explicit marker lets the source build read this resource without executing the EXE.
+        $marker = [Text.Encoding]::ASCII.GetBytes("SNOWLEAGUE-HTML-GZIP-1`n")
+        $outputFile.Write($marker, 0, $marker.Length)
+        $gzip = [IO.Compression.GZipStream]::new($outputFile, [IO.Compression.CompressionMode]::Compress)
+        try {
+            $inputFile = [IO.File]::OpenRead($html)
+            try { $inputFile.CopyTo($gzip) } finally { $inputFile.Dispose() }
+        } finally { $gzip.Dispose() }
+    } finally { $outputFile.Dispose() }
+    & $compiler @compilerArgs
+    if ($LASTEXITCODE -ne 0) { throw "Build failed, csc.exe exit code $LASTEXITCODE" }
+} finally { Remove-Item -LiteralPath $packed }
 Get-Item -LiteralPath $exe

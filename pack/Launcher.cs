@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Windows.Forms;
@@ -83,7 +84,19 @@ internal static class Launcher
 
     private static Stream ReadGame()
     {
-        Stream data = Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName);
+        Assembly app = Assembly.GetExecutingAssembly();
+        Stream data = app.GetManifestResourceStream(ResourceName + ".gz");
+        if (data != null)
+        {
+            foreach (char c in "SNOWLEAGUE-HTML-GZIP-1\n")
+            {
+                if (data.ReadByte() == c) continue;
+                data.Dispose();
+                throw new InvalidDataException("Повреждены данные игры.");
+            }
+            return new GZipStream(data, CompressionMode.Decompress);
+        }
+        data = app.GetManifestResourceStream(ResourceName);
         if (data == null)
             throw new InvalidDataException("В приложении нет файла игры.");
         return data;
@@ -94,7 +107,7 @@ internal static class Launcher
         using (Stream embedded = ReadGame())
         using (FileStream disk = File.OpenRead(path))
         {
-            if (embedded.Length != disk.Length) return false;
+            if (embedded.CanSeek && embedded.Length != disk.Length) return false;
             byte[] expected = new byte[65536];
             byte[] actual = new byte[expected.Length];
             int count;

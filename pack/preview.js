@@ -27,7 +27,16 @@ window.leagueIntro=(()=>{
    }
   }
   if(phone){
-   page(practice?'introGuests':'introVote',practice?'Пульт гостей':'Один голос от команды','question')
+   if(practice)page('v12_votePractice','Пульт гостей','question')
+   else{
+    page('introVote','Один голос от команды','question')
+    page('v12_voteFirst','Цель первой пары','question')
+    for(const cue of window.narration.forecasts(T.voting.mode,n)){
+     const title={votePrevious:'Обгон предыдущей пары',voteTwo:'Обгон первой пары',voteRecord:'Новый рекорд',voteOdd:'Третья пара',voteThree:'Как обогнать соперников'}[cue]||'Середина таблицы'
+     page('v12_'+cue,title,cue)
+    }
+    if(T.plan.some(g=>g.id<5&&g.turns>1))page('v12_voteOnce','Один прогноз на пару','question')
+   }
    page('introTime'+T.voting.seconds,'Успейте до нуля','phones')
    page('introScore','Цена прогноза','answer')
   }
@@ -36,6 +45,21 @@ window.leagueIntro=(()=>{
   return sections
  }
  function graphic(kind){
+  if(kind.startsWith('vote')){
+   // The example uses the same strict boundary as a real ballot.
+   const [scores,mode,title]=({
+    votePrevious:[[30,20],'previous','Последняя пара'],
+    voteRecord:[[30,20],'record','Лучший результат'],
+    voteTwo:[[20],'previous','Первая пара'],
+    voteHalf:[[30,20,28],'half','Четвёртая пара'],
+    voteSmall:[[30,20,28],'half','Четвёртая пара']
+   })[kind]||[[20,30],'half','Третья пара']
+   const {target}=window.polls.benchmark(null,scores,mode)
+   const example=mode==='previous'?scores.at(-1):mode==='record'?Math.max(...scores):
+    scores.length===2?'(20 + 30) ÷ 2 = 25':'2-е место · 28'
+   return `<div class="forecastExample"><div><small>ПРИМЕР · ${title}</small><strong>${example}</strong></div>
+   <div class="forecastKeys"><b>Нужно ${target}+</b><span>Меньше ${target}</span></div></div>`
+  }
   if(kind==='question'||kind==='answer'){
    const g=T.plan.find(g=>g.id<5),target=window.polls.limit(g)
    const answer=kind==='answer'
@@ -66,8 +90,7 @@ window.leagueIntro=(()=>{
   const {key,title,kind}=lines[index]
   const text=TEDDY.texts[key]
   $('introDots').innerHTML=lines.map((_,i)=>'<i class="'+(i===index?'now':i<index?'before':'')+'"></i>').join('')
-  const forecast=kind==='question'&&!practice?`<small class="aimHelp">${window.polls.describe(T.voting.mode)}</small>`:''
-  $('introSheet').innerHTML=`<div class="sheet"><h2>${title}</h2><div class="illustration">${graphic(kind)}</div>${forecast}<p>${esc(text)}</p></div>`
+  $('introSheet').innerHTML=`<div class="sheet"><h2>${title}</h2><div class="illustration">${graphic(kind)}</div><p>${esc(text)}</p></div>`
   $('introNumber').textContent=(index+1)+' / '+lines.length
   $('advanceIntro').textContent=index===lines.length-1?'К игре':'Дальше'
   if(kind==='finish')celebrate(30)

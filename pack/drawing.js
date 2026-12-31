@@ -95,6 +95,7 @@ function drawAction(skip){
  if(now<(R.drawLock||0)||(!skip&&!panel.hidden))return
  R.drawLock=now+420
  if(skip){
+  R.drawSeries=0
   game.misses++
   R.end-=drawingCost(R.g)*1000
   stageEffect('miss')
@@ -105,6 +106,8 @@ function drawAction(skip){
   game.hits++
   R.lastSuccess=now
   points();audio.fx('hit')
+  R.drawSeries=(R.drawSeries||0)+1
+  if(R.drawSeries===3||R.drawSeries===4)liveComment('gallery')
  }
  // Undo and captured pointer events must not bring a previous card's drawing back.
  const paper=$('paper'),pen=paper.getContext('2d')

@@ -191,13 +191,15 @@ function enabledSlots(){
 function estimate(){
  const n=enabledSlots().length,games=draft.list.filter(g=>g.on)
  const votes=window.polls?.planned().votes&&games.some(g=>g.id<5)
- let seconds=draft.duo?12:votes?72:50,extra=0
+ // Approximate seconds at the recorded pace, including the rule variations.
+ let seconds=draft.duo?(votes?37:12):votes?109:50,extra=0
  for(const g of games){
   const voting=votes&&g.id<5
   const tie=!draft.duo&&g.id===5&&g.final===1&&games.length>1
   const perAttempt=g.time+3+5+(g.id===4?10:g.id===5?5:0)
   const perPair=g.turns*perAttempt+Math.max(15,voting?(draft.seconds||20):0)+(g.turns-1)*10+(voting?6:0)
-  const time=(tie?2:n)*perPair+[18,14,22,21,25,18][g.id]+(draft.duo?0:15)
+  const spoken=[34,28,46,36,64,25][g.id]-(g.id<5&&(!voting||draft.duo)?5:0)
+  const time=(tie?2:n)*perPair+(host.auto?spoken:0)+(draft.duo?0:15)
   if(tie)extra=time
   else seconds+=time
  }

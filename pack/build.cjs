@@ -30,7 +30,7 @@ const js=[
  `const VOICES=${JSON.stringify(voices)}, LINES=${read('pack/lines.json')}, TEDDY=${JSON.stringify(meta)}`,
  ball,read('pack/sled.js'),read('pack/league.js'),read('pack/play.js'),read('pack/drawing.js'),read('pack/host.js'),read('pack/teddy/host-teddy.js'),read('pack/votes.js')
 ].join('\n;\n')
-const scripts=['plombir','theatre','costume','body3d','face3d','props3d','clock3d','scene','show','transition','preview','tutorial-action','tutorial-table','lesson','focus']
+const scripts=['plombir','theatre','costume','body3d','face3d','props3d','clock3d','scene','show','moments','transition','narration','preview','tutorial-action','tutorial-table','lesson','focus']
 const script=read('node_modules/three/build/three.min.js')+'\n;'+js+'\n;'+scripts.map(n=>read('pack/'+n+'.js')).join('\n;')
 licenses+=read('node_modules/three/LICENSE')
 new Function(script)

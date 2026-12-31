@@ -3,6 +3,7 @@ window.coach=(()=>{
  const shown=new WeakSet()
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  let raf=0,watchdog=0,nowShowing,repeat=false,startedAt=0,span=0,speaking=false,dirtyAt=0,reading=false
+ let clips=[],offset=0,part=0,partLength=0
  function before(g){
   if(!host.auto||shown.has(g)||T.rounds.length||T.ballot||T.review)return false
   start(false)
@@ -10,18 +11,22 @@ window.coach=(()=>{
  }
  function start(replay){
   const g=current()
-  const key=g.id<2?'rules'+g.id:practice&&g.id===2?'lessonPractice2':'lesson'+g.id
-  nowShowing=key;repeat=replay
+  const initial=g.id<2?'rules'+g.id:practice&&g.id===2?'lessonPractice2':'lesson'+g.id
+  const guided=window.teddy?.active()&&window.narration
+  const target=T.voting&&!T.voting.off&&!T.rounds.length?window.polls?.limit(g):null
+  clips=guided?window.narration.lesson(g,!!practice,!!window.polls?.enabled(),target):[initial]
+  nowShowing=clips.at(-1);repeat=replay
+  part=offset=partLength=0
   shown.add(g)
   cancelAnimationFrame(raf);clearTimeout(watchdog)
-  speaking=host.enabled&&!!VOICES[host.voice]?.[key]
+  speaking=host.enabled&&clips.every(key=>!!VOICES[host.voice]?.[key])
   const fallback=instructions(g,practice)
-  const text=window.teddy?.text(key)||LINES[key]||fallback
-  span=Math.max(8,text.length/13)
+  const text=speaking?(window.teddy?.text(clips[0])||LINES[initial]||fallback):fallback
+  span=speaking&&guided?sum(clips.map(window.narration.length)):Math.max(8,text.length/13)
   screen('lesson',`<section class="demoCard${speaking?'':' textOnly'}">
    <div class="over">Показ · ${stageTitle()}</div><h2>${titles[g.id]}</h2>
    <div class="demoScene scene${g.id}"><canvas id="demoFrame" width="900" height="390" aria-label="Пример управления"></canvas></div>
-   <div class="demoProgress"><i id="demoLine"></i></div><p>${esc(text)}</p>
+   <div class="demoProgress"><i id="demoLine"></i></div><p id="demoText">${esc(text)}</p>
    <div class="row">${btn('againLesson','Посмотреть ещё раз')}${btn('skipLesson',replay?'К игре':'Пропустить','cyan')}</div>
   </section>`)
   const canvas=$('demoFrame')
@@ -38,8 +43,9 @@ window.coach=(()=>{
    if(t-dirtyAt>=32){
     dirtyAt=t
     const media=speaking&&Number.isFinite(speech.duration)&&speech.duration>0
-    const duration=media?speech.duration:span
-    const p=reading?clamp((media?speech.currentTime:(t-startedAt)/1000)/duration,0,1):0
+    const duration=clips.length>1?span:media?speech.duration:span
+    const elapsed=media?offset+speech.currentTime/speech.duration*(clips.length>1?partLength:duration):(t-startedAt)/1000
+    const p=reading?clamp(elapsed/duration,0,1):0
     ctx.save()
     ctx.fillStyle=bg;ctx.fillRect(0,0,900,390)
     for(let i=0;i<60;i++){
@@ -47,7 +53,10 @@ window.coach=(()=>{
      ctx.beginPath();ctx.arc((i*107+39)%900,(i*131+16+(reduce.matches?0:p*53))%390,1+i%3*.42,0,Math.PI*2);ctx.fill()
     }
     const render=[0,1,3].includes(g.id)?window.tutorialAction:window.tutorialTable
-    render(ctx,g,reduce.matches?.74:p,!!practice,duration)
+    const key=reading&&speaking&&guided?clips[part]:null
+    const phase=media?clamp(speech.currentTime/speech.duration,0,1):0
+    const scene=key?window.narration.scene(g.id,key,phase,p):p
+    render(ctx,g,reduce.matches?.74:scene,!!practice,g.id===5&&key?window.narration.length('lesson5'):duration)
     ctx.restore()
     $('demoLine').style.transform='scaleX('+p+')'
    }
@@ -57,7 +66,7 @@ window.coach=(()=>{
   function begin(){
    startedAt=performance.now()
    reading=!speaking
-   if(speaking)say(replay?null:'title'+g.id,key)
+   if(speaking)say(replay?null:'title'+g.id,...clips)
    watchdog=setTimeout(finish,speaking?Math.max(26000,span*1650):span*1000)
   }
   if(!replay&&window.contestTransition){
@@ -76,6 +85,14 @@ window.coach=(()=>{
   ready(!repeat)
  }
  Object.assign(commands,{againLesson:()=>start(repeat),skipLesson:finish,repeat:()=>start(true)})
- function cue(key){if(view==='lesson'&&key===nowShowing){reading=true;startedAt=performance.now()}}
+ function cue(key){
+  if(view!=='lesson'||!clips.includes(key))return
+  part=clips.indexOf(key)
+  offset=part?sum(clips.slice(0,part).map(window.narration.length)):0
+  partLength=clips.length>1?window.narration.length(key):span
+  reading=true;startedAt=performance.now()-offset*1000
+  const caption=$('demoText')
+  if(caption)caption.textContent=window.teddy?.text(key)||LINES[key]||caption.textContent
+ }
  return {before,ended,cue,done:g=>shown.has(g)}
 })()

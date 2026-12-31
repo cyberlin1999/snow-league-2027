@@ -312,14 +312,17 @@ window.polls=(()=>{
   const high=sorted[j]
   return {target:Math.floor((low+high)/2)+1,label:'Выше середины',prompt:'Превысят середину между '+high+' и '+low+'?'}
  }
- function goal(q,g){
+ function scoresBefore(q,g){
   const results=[]
   for(const id of T.order){
    if(id===q.id||team(id).out)continue
    const attempts=T.rounds.filter(r=>r.id===id)
    if(attempts.length===g.turns)results.push(sum(attempts.map(r=>r.value)))
   }
-  return benchmark(g,results,T.voting.mode)
+  return results
+ }
+ function goal(q,g){
+  return benchmark(g,scoresBefore(q,g),T.voting.mode)
  }
  function before(q,g){
   if(enabled()&&bound!==T){lobby();return true}
@@ -438,7 +441,9 @@ window.polls=(()=>{
    ${mainButton('nextVote',nextTurn()?'Следующая команда':practice?'Дальше':'К итогам конкурса')}</section>`)
   if(fresh){
    if(won.length){audio.fx('hit');celebrate(24)}
-   if(window.teddy?.active())say(window.teddy.pick(group))
+   if(host.enabled&&host.frequency&&window.teddy?.active()&&(host.frequency===2||Math.random()<.4)){
+    say(window.moments?.verdict(p,group,scoresBefore(p,current()))||window.teddy.pick(group))
+   }
   }
  }
  function testSummary(){
