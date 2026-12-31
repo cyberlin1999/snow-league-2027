@@ -39,3 +39,12 @@
 .vAward strong{color:#93ffe7;font-size:3.25rem}
 .forecastLog{background:#091947;padding:1.4rem;border-radius:1.4rem;font-size:2rem}
 .forecastLog p{margin-top:.7rem}
+.pollStrip em{color:#ffda76;font:900 2.6rem rubik;font-style:normal}
+.pollStrip span{text-align:center;text-wrap:balance}
+.pollStrip #vcount{white-space:nowrap}
+.aimHelp{text-wrap:balance;color:#ffdc8b;line-height:1.18}
+.firstTarget .gold{min-width:6rem;text-align:center;font:850 2.7rem rubik}
+.wideModal:has(.firstTarget) .setting{padding-block:.42rem;margin-top:.66rem}
+.wideModal:has(.firstTarget) .setting button{padding-block:.45rem;min-height:4.6rem}
+.wideModal:has(.firstTarget) p{font-size:2.16rem}
+.wideModal:has(.firstTarget) .mini{height:4.8rem}

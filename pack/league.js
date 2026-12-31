@@ -18,13 +18,13 @@ const info=[
  'Оба смотрят на экран. Напарник видит тайное задание и диктует только фигуры, линии, количество, размеры и расположение. Художник рисует левой кнопкой мыши, правой отменяет последнюю линию и сам угадывает предмет. Зал молчит.',
  'Оба смотрят на часы. Через пять секунд цифры исчезнут. Считайте мысленно. На нуле первый нажимает левую кнопку мыши, второй — пробел. Молчим и не отбиваем ритм.'
 ]
-const hints=['ЛКМ · поймать шар','A / D  +  мышь или R / F','ЛКМ · верно　 ПКМ · пропуск　 Пробел · нарушение','1 2 3 4　/　Q W E R　/　A S D F　/　Z X C V','ЛКМ · рисовать　 ПКМ · отменить линию　 Пробел · угадано','Левая кнопка мыши　 +　 Пробел']
+const hints=['ЛКМ · поймать шар','A / D  +  мышь или R / F','ЛКМ · верно　 ПКМ · пропуск　 Пробел · нарушение','1 2 3 4　/　Q W E R　/　A S D F　/　Z X C V','ЛКМ · рисовать　 ПКМ · отмена　 Пробел · +1　 F · пропуск','Левая кнопка мыши　 +　 Пробел']
 const cfg=(id,time,turns,rest={})=>({id,time,turns,on:true,...(id===5?{}:{weight:1}),...rest})
-const defaults=[cfg(0,90,2,{level:1,cost:1}),cfg(2,180,2,{ban:3,fine:1,skip:5}),cfg(1,60,2,{level:1}),cfg(4,200,2,{secret:0}),cfg(3,90,2,{cost:1}),cfg(5,12,2,{final:0})]
-const titlesFields={weight:'Баллы за место',time:'Секунд на попытку',turns:'Попытки на команду',level:'Сложность',cost:'Промах',fine:'За запрет',ban:'Слов под запретом',skip:'Пропуск слова',secret:'Секретное слово',final:'Режим финала'}
+const defaults=[cfg(0,90,2,{level:1,cost:3}),cfg(2,120,2,{ban:3,fine:10,skip:5}),cfg(1,90,1,{level:1,cost:2}),cfg(4,120,2,{secret:0,skip:15}),cfg(3,30,2,{cost:2,on:false}),cfg(5,12,1,{final:1})]
+const titlesFields={weight:'Баллы за место',time:'Секунд на попытку',turns:'Попытки на команду',level:'Сложность',cost:'Промах',fine:'Нарушение',ban:'Слов под запретом',skip:'Пропуск слова',secret:'Секретное слово',final:'Режим финала'}
 function choices(g){
  const time=g.id===5?[8,10,12,15,20,25,30]:[30,35,40,45,50,60,75,90,120,150,180,200,240,300]
- const common={time,weight:[1,2],turns:[1,2],level:['Легко','Средне','Сложно'],cost:['Нет','−1 с','−2 с','−3 с'],fine:['Нет','−1 очко','−2 очка'],ban:['Нет','Одно','Два','Три'],skip:[3,5,10,15],secret:['Телефон или QR','Удержание'],final:['Решает ничьи','При ничьей за 1-е','Очки ×2']}
+ const common={time,weight:[1,2],turns:[1,2],level:['Легко','Средне','Сложно'],cost:['Нет','−1 с','−2 с','−3 с','−4 с','−5 с'],fine:[0,5,8,10,15,20],ban:['Нет','Одно','Два','Три'],skip:g.id===4?[5,10,15,20,25,30]:[3,5,8,10,15],secret:['Телефон или QR','Удержание'],final:['Решает ничьи','При ничьей за 1-е','Очки ×2']}
  return Object.keys(common).filter(k=>Object.hasOwn(g,k)).map(k=>[k,common[k]])
 }
 function durationLabel(time){
@@ -32,19 +32,22 @@ function durationLabel(time){
 }
 function gameText(g,duo=false){
  const n=g.turns+' × '+durationLabel(g.time)
- if(g.id===1&&g.turns===1)return '1 заезд · '+durationLabel(g.time)+' · '+['Легко','Средне','Сложно'][g.level]
+ if(g.id===1&&g.turns===1)return '1 заезд · '+durationLabel(g.time)+(g.cost?' · Сугроб −'+g.cost+' с':' · Без штрафа')
  if(duo&&g.id===5)return n+' · Точность'
- return n+(!duo&&g.weight===2?' · Баллы ×2':'')+' · '+[['Легко','Средне','Сложно'][g.level]+(g.cost?' · −'+g.cost+' с':''),['Легко','Средне','Сложно'][g.level],'Пропуск −'+g.skip+' с · Запреты '+g.ban,'4 × 4'+(g.cost?' · −'+g.cost+' с':''),g.secret?'Показ по кнопке':'Телефон или QR',['Решает ничьи','При ничьей за 1-е','Очки ×2'][g.final]][g.id]
+ return n+(!duo&&g.weight===2?' · Баллы ×2':'')+' · '+[['Легко','Средне','Сложно'][g.level]+(g.cost?' · −'+g.cost+' с':''),['Легко','Средне','Сложно'][g.level],'Пропуск −'+g.skip+' с · Запрет −'+g.fine+' с','4 × 4'+(g.cost?' · −'+g.cost+' с':''),g.secret?'Показ по кнопке':'Телефон или QR',['Решает ничьи','При ничьей за 1-е','Очки ×2'][g.final]][g.id]
 }
-function instructions(g){return info[g.id]}
+function instructions(g){
+ if(g.id===2&&!g.ban)return 'Объясняйте без самого слова и однокоренных слов. Угадывающий сидит спиной к экрану с мышью. ЛКМ — верный ответ, ПКМ — пропуск.'
+ return info[g.id]
+}
 function detail(g,duo=false){
  if(duo&&g.id===5)return 'Сравните свои отклонения от нуля. На каждую кнопку даётся ещё 5 секунд после полуночи.'
  return [
   `Промах ${g.cost?'отнимает '+g.cost+' с':'не штрафуется'}. Если браузер спросит, разрешите захват мыши.`,
-  (g.turns===1?'Один заезд без смены ролей. ':'')+'За каждый подарок +1. У всех команд одинаковый маршрут для каждой попытки.',
-  `Верно +1. Пропуск −${g.skip} с. ${duo?'Пробел у напарника или судьи':'Пробел у судьи в зале'} · ${g.fine?'за нарушение −'+g.fine:'карточка сгорает без вычета'}. Затем сразу новое слово.`,
+  (g.turns===1?'Один заезд без смены ролей. ':'')+'За подарок +1. Сугроб замедляет сани'+(g.cost?' и отнимает '+g.cost+' с':'')+'. Маршрут у всех одинаковый.',
+  `Верно +1. Пропуск −${g.skip} с. ${duo?'Пробел у напарника или судьи':'Пробел у судьи в зале'} · ${g.fine?'за нарушение −'+g.fine+' с':'карточка сгорает без вычета'}. Затем сразу новое слово.`,
   `Счёт рядов и столбцов с единицы. ${g.cost?'За ошибку −'+g.cost+' с.':'Промах без штрафа.'} Один подарок — одно очко.`,
-  'Можно «Круг в центре, под ним две линии». Нельзя называть предмет, его части, однокоренные слова или сравнивать с чем-то. За ответ — 100 плюс остаток секунд.',
+  `Только фигуры и линии. Нельзя называть предмет, его части, однокоренные слова или сравнения. Угадали — +1 и новый рисунок. Пропуск −${g.skip} с.`,
   `Меньше сумма ошибок — лучше. Пропуск — ${g.time+5} с ошибки. ${['При равных очках выше более точная пара.','Играют только лидеры при равенстве за первое место.','За места начисляются двойные очки.'][g.final]}`
  ][g.id]
 }
@@ -60,10 +63,21 @@ function upgradePlan(t){
  if(!Array.isArray(t?.plan))return t
  for(const g of t.plan){
   if(g&&g.id!==5&&g.weight===undefined)g.weight=1
-  if(g?.id===2&&g.skip===undefined)g.skip=5
+  if(g?.id===1)g.cost??=0
+  if(g?.id===2){
+   g.skip??=5
+   if(!t.scoring&&[1,2].includes(g.fine))g.fine*=10
+  }
   if(g?.id===3){delete g.ban;delete g.fine}
-  if(g?.id===4)delete g.bonus
+  if(g?.id===4){
+   delete g.bonus;g.skip??=15
+   // Finished tournaments retain their standings. Normalize pending drawings to counts.
+   if(!t.scoring&&t.plan[t.idx]===g&&t.stage==='round'){
+    for(const row of [...(t.rounds||[]),t.review])if(row)row.value=row.hits
+   }
+  }
  }
+ t.scoring=2
  return t
 }
 let T=upgradePlan(local.T)||null, decks=local.decks||{}, draft, view='', toastTimer, question, selection, captureKey=false
@@ -151,7 +165,7 @@ function help(){
  <p>Без прогнозов победитель получает по баллу за каждую команду в конкурсе. За каждое место ниже — на балл меньше. За одинаковый результат баллы равны, за нулевой — ноль.</p>
  <p>С прогнозами шаг между местами равен числу команд на старте, максимум пять. Точная шкала есть в меню «Телефоны». У каждой команды зрителей один тайный голос на все попытки выступающих. Угадали — плюс один балл, ошибка или пропуск — ноль.</p>
  <p>Новогодняя игра включает часы только при ничьей за первое место. Тогда играют лидеры. В шестерёнке конкурса можно удвоить баллы за место. Прогноз по-прежнему приносит один балл.</p>
- <p>Esc — пауза. Перед зачётом можно изменить результат. В меню турнира можно снять пару, пропустить конкурс или сохранить копию.</p>
+ <p>Tab — пауза. Esc тоже ставит игру на паузу, но может вывести из полного экрана. Перед зачётом можно изменить результат. В меню турнира можно снять пару, пропустить конкурс или сохранить копию.</p>
  <div class="row">${btn('keys','Проверить GameSir')}${btn('guide','Все конкурсы','cyan')}</div>`)
 }
 function guide(){
@@ -165,19 +179,10 @@ function keyboardTest(){
  captureKey=true
 }
 function quickRounds(list){
- for(const g of list)g.time=[30,30,90,30,90,12][g.id]
+ for(const g of list){g.time=[30,30,90,30,90,12][g.id];delete g.target}
  return list
 }
-function defaultPlan(holiday=false){
- const list=clone(defaults)
- if(holiday)for(const g of list){
-  g.time=[90,90,120,30,120,12][g.id]
-  g.turns=g.id===1?1:2
-  g.on=g.id!==3
-  if(g.id===5)g.final=1
- }
- return list
-}
+function defaultPlan(){return clone(defaults)}
 function enabledSlots(){
  return draft.names.map((_,i)=>i).filter(i=>!draft.disabled?.includes(i))
 }
@@ -185,10 +190,10 @@ function enabledSlots(){
 // A conditional final is optional. Budget separately for two tied leaders.
 function estimate(){
  const n=enabledSlots().length,games=draft.list.filter(g=>g.on)
- const votes=window.polls?.planned().votes&&games.some(g=>g.id<4)
+ const votes=window.polls?.planned().votes&&games.some(g=>g.id<5)
  let seconds=draft.duo?12:votes?72:50,extra=0
  for(const g of games){
-  const voting=votes&&g.id<4
+  const voting=votes&&g.id<5
   const tie=!draft.duo&&g.id===5&&g.final===1&&games.length>1
   const perAttempt=g.time+3+5+(g.id===4?10:g.id===5?5:0)
   const perPair=g.turns*perAttempt+Math.max(15,voting?(draft.seconds||20):0)+(g.turns-1)*10+(voting?6:0)
@@ -203,13 +208,14 @@ function timeHint(){
  return `<span class="timeHint ${minutes>90?'gold':'soft'}" title="Без подключения и перерывов. При ничьей расчёт на двух лидеров.">≈ ${minutes} мин${extra?'<small>Ничья +'+extra+' мин</small>':''}</span>`
 }
 function applyTimes(){
- for(const g of draft.list)g.time=defaults.find(d=>d.id===g.id).time
+ for(const g of draft.list){g.time=defaults.find(d=>d.id===g.id).time;delete g.target}
  setup()
 }
 function applyHolidayTimes(compact=false){
  const plan=defaultPlan(true)
  for(const g of draft.list){
   const source=plan.find(p=>p.id===g.id)
+  delete g.target
   g.time=compact?({0:45,1:75}[g.id]??source.time):source.time
   g.turns=source.turns
  }
@@ -278,7 +284,7 @@ function durationOptions(g){
 function changeDuration(i,n){
  const g=draft.list[i]
  if(!g||!choices(g).find(([k])=>k==='time')[1].includes(+n))return
- g.time=+n
+ g.time=+n;delete g.target
 }
 function timing(){
  if(view!=='setup')return
@@ -286,7 +292,7 @@ function timing(){
  <p class="soft">Время на заход. Во втором заходе меняемся ролями.　${timeHint()}</p>
  <div class="clubItems">${draft.list.map((g,i)=>`<div class="clubRow ${g.on?'':'inactive'}">${art(g.id)}<b>${titles[g.id]}</b>
  <select aria-label="Время · ${titles[g.id]}" data-time="${i}">${durationOptions(g)}</select>
- ${btn('turns:'+i+':1','Один',g.turns===1?'cyan':'')}${btn('turns:'+i+':2','Со сменой',g.turns===2?'cyan':'')}
+ ${btn('turns:'+i+':1','Один',g.turns===1?'cyan':'')}${g.id===5?'<span class="soft">Без смены</span>':btn('turns:'+i+':2','Со сменой',g.turns===2?'cyan':'')}
  ${btn('options:'+i,'⚙','mini','aria-label="Настроить '+titles[g.id]+'"')}</div>`).join('')}</div>
  <div class="row">${btn('partyTime','Новый год')}${btn('compactParty','≈ 90 мин','', 'title="На 6 пар и 4 конкурса. Шарики 2 × 45 с, сани 1 × 75 с, слова и рисунок по 2 минуты"')}${btn('allDefault','Обычное время')}${btn('allShort','Короче')}${btn('close','Готово','cyan')}</div>`,'wideModal schedule')
 }
@@ -303,11 +309,12 @@ function options(i){
  openModal(`<div class="row">${art(g.id)}<h2>${titles[g.id]}</h2></div>
  <p>${instructions(g,duo)}</p>
  <div class="setting"><label>Время на попытку</label><select data-time="${i}" aria-label="Время на попытку">${durationOptions(g)}</select></div>
- ${choices(g).filter(([k])=>k!=='time'&&!(duo&&(k==='final'||k==='weight'))).map(([k,vals])=>`<div class="setting"><label>${titlesFields[k]}</label><div class="row">${vals.map((v,x)=>{
+ ${choices(g).filter(([k])=>k!=='time'&&!(g.id===5&&k==='turns')&&!(duo&&(k==='final'||k==='weight'))).map(([k,vals])=>`<div class="setting"><label>${k==='cost'&&g.id===1?'За сугроб':k==='skip'&&g.id===4?'Пропуск рисунка':titlesFields[k]}</label><div class="row">${vals.map((v,x)=>{
  const value=typeof v==='string'?x:v
- return btn('set:'+k+':'+value,k==='weight'?'×'+v:k==='skip'?'−'+v+' с':k==='turns'&&v===2?'2 · со сменой':v,g[k]===value?'cyan':'')
+ return btn('set:'+k+':'+value,k==='weight'?'×'+v:k==='skip'||k==='fine'?v?'−'+v+' с':'Нет':k==='turns'&&v===2?'2 · со сменой':v,g[k]===value?'cyan':'')
  }).join('')}</div></div>`).join('')}
- <p class="soft">${detail(g,duo)}</p><div class="row">${btn('timing','Все конкурсы')}${btn('close','Готово','cyan')}</div>`, 'wideModal')
+  ${window.polls?.initialControl?.(g,i)||''}
+  <p class="soft">${detail(g,duo)}</p><div class="row">${btn('timing','Все конкурсы')}${btn('close','Готово','cyan')}</div>`, 'wideModal')
 }
 function startTournament(){
  const slots=enabledSlots()
@@ -319,9 +326,9 @@ function startTournament(){
 
  const begin=()=>{
  if(draft.duo){practice={T,decks};decks=clone(decks)}
- T={lot:shuffle(roster.map((_,i)=>i)),teams:roster.map((name,id)=>({name,id,people:draft.people?.[slots[id]]??-1})),plan:clone(plan),idx:0,history:[],seed:Math.floor(Math.random()*100000000)}
+ T={scoring:2,lot:shuffle(roster.map((_,i)=>i)),teams:roster.map((name,id)=>({name,id,people:draft.people?.[slots[id]]??-1})),plan:clone(plan),idx:0,history:[],seed:Math.floor(Math.random()*100000000)}
  const phones=window.polls?.planned()
- if(phones?.votes)T.voting={step:practice?1:clamp(roster.length,2,5),seconds:draft.seconds||20}
+ if(phones?.votes)T.voting={step:practice?1:clamp(roster.length,2,5),seconds:draft.seconds||20,mode:draft.forecast||'half'}
  else if(phones?.draw)T.drawPhone=true
  if(window.leagueIntro)T.introPending=true
  startStage()
@@ -352,7 +359,7 @@ function startStage(){
  const shift=T.idx%ids.length
  ids=ids.slice(shift).concat(ids.slice(0,shift))
  if(g.id===5&&!T.history.length&&!practice)g.final=2
- if(g.id===5&&T.history.length){
+ if(g.id===5&&T.history.length&&!practice){
   ids=list.slice().reverse().filter(r=>g.final!==1||(r.rank===1&&list[1]?.rank===1)).map(r=>r.id)
   if(!ids.length){T.stage='done';T.note='Первое место определено без решающего отсчёта.';save();return board(true)}
  }
@@ -475,7 +482,7 @@ function validCopy(v){
  const assigned=t.teams.map(x=>x.people??-1).filter(n=>n!==-1)
  if(assigned.some(n=>!Number.isInteger(n)||n<0||n>=personalSlots)||new Set(assigned).size!==assigned.length)return false
  if(!['round','board','done'].includes(t.stage)||!Number.isInteger(t.idx)||t.idx<0||t.idx>t.plan.length||!t.plan.length||t.plan.length>6||t.stage!=='done'&&!t.plan[t.idx])return false
- if(!t.plan.every(g=>{const d=defaults.find(x=>x.id===g.id);return d&&choices(d).every(([k,vs])=>(g.id===5&&k==='turns'&&g.turns===3)||vs.some((a,i)=>g[k]===(typeof a==='string'?i:a)))&&Object.keys(g).every(k=>Object.hasOwn(d,k))}))return false
+ if(!t.plan.every(g=>{const d=defaults.find(x=>x.id===g.id);return d&&choices(d).every(([k,vs])=>(g.id===5&&k==='turns'&&g.turns===3)||vs.some((a,i)=>g[k]===(typeof a==='string'?i:a)))&&Object.keys(g).every(k=>Object.hasOwn(d,k)||k==='target'&&g.id<5&&Number.isInteger(g.target)&&g.target>=1&&g.target<=999)}))return false
  const has=id=>t.teams.some(x=>x.id===id)
  if(window.polls&&!window.polls.valid(t,has))return false
  if(t.lot&&(!Array.isArray(t.lot)||!t.lot.every(has)||new Set(t.lot).size!==t.teams.length))return false
@@ -526,10 +533,10 @@ const commands={
  toggle:i=>{draft.list[i].on=!draft.list[i].on;setup()},
  reset:()=>{draft.list=defaultPlan(draft.personal&&!draft.duo);setup()},
  rehearse:applyTimes,preset:()=>{quickRounds(draft.list);setup()},
- timing,turns:(i,n)=>{draft.list[i].turns=n;setup();timing()},
+ timing,turns:(i,n)=>{delete draft.list[i].target;draft.list[i].turns=draft.list[i].id===5?1:n;setup();timing()},
  partyTime:()=>applyHolidayTimes(),compactParty:()=>applyHolidayTimes(true),
  allDefault:()=>{applyTimes();timing()},allShort:()=>{quickRounds(draft.list);setup();timing()},
- set:(k,v)=>{const {g,i}=selection;g[k]=v;setup();options(i)},
+ set:(k,v)=>{const {g,i}=selection;if(!['weight','secret'].includes(k))delete g.target;g[k]=v;setup();options(i)},
  drop:id=>confirmAction('Снять пару?',esc(displayName(team(id)))+' больше не будет участвовать в этом турнире.',()=>{team(id).out=true;save();ready()},'Снять'),
  skip:()=>confirmAction('Пропустить конкурс?','Все попытки текущего конкурса будут отменены.',()=>{T.idx++;startStage()},'Пропустить'),
  early:()=>confirmAction('Подвести итоги?','В зачёт попадут только завершённые конкурсы.',()=>{T.stage='done';save();board(true)},'Завершить'),

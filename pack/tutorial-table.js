@@ -116,9 +116,9 @@ window.tutorialTable = function tutorialTable(ctx,g,p,duo,durationSec=14.968){
   const pass=inOut(.438,.58),bad=inOut(.636,.82),more=smooth(.893,.925)
   const hit=inOut(.318,.38,.012),skip=inOut(.507,.58,.012),foul=inOut(.721,.82,.012)
   const result=hit||foul||skip
-  const skipTime=g.skip??5,fine=g.fine??1
+  const skipTime=g.skip??5,fine=g.fine??10
   const skipLabel=skipTime?'Пропуск −'+skipTime+' с':'Пропуск'
-  const foulLabel=fine?'Запрет −'+fine:'Запрет'
+  const foulLabel=fine?'Запрет −'+fine+' с':'Запрет'
   const ban=g.ban??3, bans=cards[idx].slice(1,1+ban)
   const shift=Math.sin(p*160)*4*foul
   // Keep all glyphs legible while dealing the painted cards.
@@ -300,9 +300,9 @@ window.tutorialTable = function tutorialTable(ctx,g,p,duo,durationSec=14.968){
    mouse(439,345,.9,1,undo,.14)
    label('ПКМ · Отменить линию',662,348,30,undo?gold:white,382)
   }else{
-   label('Художник угадал!',253,348,34,gold,400)
+   label('F · Пропуск −'+(g.skip??15)+' с',239,348,32,gold,400)
    key(599,344,152,'Пробел',press,46,3)
-   label('Угадали',777,348,30,press?gold:ice,169)
+   label('+1 · Дальше',777,348,28,press?gold:ice,169)
    burst(450,154,(p-.89)/.11,190)
   }
  }

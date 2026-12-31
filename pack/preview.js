@@ -5,7 +5,7 @@ window.leagueIntro=(()=>{
  let lines=[],index=0,advanceTimer,voiced=false
  function script(){
   const n=T.teams.length
-  const phone=T.voting&&!T.voting.off&&T.plan.some(g=>g.id<4)
+  const phone=T.voting&&!T.voting.off&&T.plan.some(g=>g.id<5)
   const timer=T.plan.find(g=>g.id===5)
   const onlyTimer=timer&&T.plan.length===1
   const doubled=T.plan.some(g=>g.weight===2)
@@ -17,7 +17,7 @@ window.leagueIntro=(()=>{
    page('introOrder','Играем по очереди','order')
    if(T.plan.some(g=>g.turns===2)){
     const single=T.plan.filter(g=>g.turns===1)
-    page(single.length?'introSwap':'duetIntro',single.length===1&&single[0].id===1?'Меняемся во всех играх, кроме саней':'Меняемся ролями')
+    page(single.length?'introSwap':'duetIntro',single.length?'Смена ролей во второй попытке':'Меняемся ролями')
    }
    if(!onlyTimer){
     page(T.voting?'introScale'+n:'introBase',doubled?'Базовые баллы за места':'Баллы за места','scores')
@@ -37,7 +37,7 @@ window.leagueIntro=(()=>{
  }
  function graphic(kind){
   if(kind==='question'||kind==='answer'){
-   const g=T.plan.find(g=>g.id<4),target=window.polls.limit(g)
+   const g=T.plan.find(g=>g.id<5),target=window.polls.limit(g)
    const answer=kind==='answer'
    return `<div class="forecastExample">${art(g.id,'titleGame')}<div><small>ПРИМЕР · ${titles[g.id]}</small>
    <strong>${answer?'Результат — '+target:'Наберут '+target+' или больше?'}</strong></div>
@@ -66,7 +66,8 @@ window.leagueIntro=(()=>{
   const {key,title,kind}=lines[index]
   const text=TEDDY.texts[key]
   $('introDots').innerHTML=lines.map((_,i)=>'<i class="'+(i===index?'now':i<index?'before':'')+'"></i>').join('')
-  $('introSheet').innerHTML=`<div class="sheet"><h2>${title}</h2><div class="illustration">${graphic(kind)}</div><p>${esc(text)}</p></div>`
+  const forecast=kind==='question'&&!practice?`<small class="aimHelp">${window.polls.describe(T.voting.mode)}</small>`:''
+  $('introSheet').innerHTML=`<div class="sheet"><h2>${title}</h2><div class="illustration">${graphic(kind)}</div>${forecast}<p>${esc(text)}</p></div>`
   $('introNumber').textContent=(index+1)+' / '+lines.length
   $('advanceIntro').textContent=index===lines.length-1?'К игре':'Дальше'
   if(kind==='finish')celebrate(30)

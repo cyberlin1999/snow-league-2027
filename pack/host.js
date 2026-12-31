@@ -88,9 +88,9 @@ function introduce(){
 function react(r,g){
  const same=T.rounds.filter(a=>a.num===r.num)
  const avg=same.length?sum(same.map(a=>a.value))/same.length:0
- const baseline=[4,5,4,6][g.id]*g.time/45
- const mark=g.id===5?r.value<1700:g.id===4?r.hits:r.value>=Math.max(1,avg,baseline)
- const weak=g.id===5?r.value>5000:g.id===4?!r.hits:r.value===0||r.value<avg*.45
+ const baseline=(window.polls?.limit?.(g)??1)/g.turns
+ const mark=g.id===5?r.value<1700:r.value>=Math.max(1,avg,baseline)
+ const weak=g.id===5?r.value>5000:r.value===0||r.value<avg*.45
  let reply
  if(weak)reply=variant('encourage',3)==='encourage0'?'kind'+g.id:variant('cheer',3)
  else if(mark){
@@ -103,7 +103,7 @@ function react(r,g){
  }else reply=variant('steady',3)
  react.last=reply
  if(window.teddy?.active())return window.teddy.react(r,g,reply,mark,weak)
- say(g.id<4?r.value<=30?'count'+r.value:'over30':null,reply,r.fouls&&g.fine?'review':null)
+ say(g.id<5?r.value<=30?'count'+r.value:'over30':null,reply,r.fouls&&g.fine?'review':null)
 }
 function announceBoard(final){
  if(window.teddy?.active())return window.teddy.board(final)

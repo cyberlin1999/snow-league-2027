@@ -137,7 +137,7 @@ if(TEDDY)window.teddy=(()=>{
  function react(r,g,reply,mark,weak){
   const memo=attemptMemory(r,g),p=identity(team(r.id)),n=teamIndex(r.id)
   const voice=slot=>person(r.id,slot)
-  const actualCount=g.id<4?(r.value<=30?'count'+r.value:'over30'):null
+  const actualCount=g.id<5?(r.value<=30?'count'+r.value:'over30'):null
   const alternate=available('points'+g.id+'_'+r.value)
   const result=alternate&&Math.random()<.35?alternate:actualCount
   if(memo&&groups[memo])reply=pick(memo)

@@ -250,9 +250,10 @@ function roster(teams){
  ).join('')+'</div>'
 }
 function contents(s){
- if(s.drawingId) return eyebrow('Художник','lock')+heading('Только для подсказчика','Отверните экран от художника. Не называйте слово, объясняйте, как рисовать.')+
+ if(s.drawingId) return eyebrow('Художник','lock')+heading('Только для подсказчика','Отверните экран от художника. Диктуйте только фигуры, размеры и расположение.')+
   '<div aria-live="off"><span id="drawingWord" hidden></span><button id="drawingButton" aria-controls="drawingWord" aria-expanded="false">Показать задание</button></div>'+
-  '<p>Задание скроется через 12 секунд. Перед передачей телефона скройте его сами.</p>'
+  '<p>Угадали? Нажмите пробел на клавиатуре. Для пропуска со штрафом нажмите F. Затем откройте новое задание здесь.</p>'+
+  '<p>Слово скроется через 12 секунд. Скройте его перед передачей телефона.</p>'
  if(s.phase==='idle') return eyebrow(s.id===10?'Тест вдвоём':'Пульт команды')+heading('Вы в игре!','Следите за общим экраном. Оставьте эту страницу открытой.')+
   (s.mode==='drawing'?'':'<p>'+(s.id===10?'Сделайте прогноз на свой результат.':'Пока другая пара готовится, голосуйте вместе. У вашей пары один прогноз.')+'</p>')+
   (s.mode==='votes'?'':'<p>В «Художнике» телефон берёт тот, кто диктует. Покажите задание только ему.</p>')
@@ -384,7 +385,17 @@ async function request(action){
   if(action.op==='join') remember(data.token)
   if(data.id>=0 || state?.id>=0) $('notice').textContent=''
   syncClock(data)
-  if(data.drawingId!==state?.drawingId) hideDrawing()
+  if(data.drawingId!==state?.drawingId){
+   hideDrawing()
+   if(data.drawingId&&state?.drawingId&&$('drawingButton')){
+    $('drawingButton').textContent='Открыть новое задание'
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+     $('drawingButton').animate([{scale:'.95'},{scale:'1.045'},{scale:'1'}],{duration:310})
+   }
+  }
+  // A fresh prompt never reveals itself, even on the same phone. Poll a little
+  // faster for this seat so old words disappear promptly during timed drawing.
+  if(data.drawingId) delay=310
   const {word,...status}=data
   state=status
   if(action.op==='reveal' && generation===revealGeneration && data.drawingId===action.drawingId)

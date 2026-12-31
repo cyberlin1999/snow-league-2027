@@ -1,12 +1,12 @@
 let R, game, run='', frameId, ball, lastColor=-1, lockHeld=false, secretWord='', waitUntil=0
 qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8']
 let secretVersion=0
-async function prepare(retryDrawing=false){
+async function prepare(){
  stopVoice()
  const version=++secretVersion
  const plan=current()
  if(plan.id!==4){secretWord='';return launch()}
- if(!retryDrawing||!secretWord)secretWord=deal('pics')
+ secretWord=drawingStartWord(plan)
  if(!plan.secret&&window.polls?.enabled()){
   screen('secret','<section class="box intro"><h2>Готовим задание…</h2><p>Передайте телефон тому, кто диктует.</p></section>')
   const sent=await window.polls.sendDrawing(secretWord)
@@ -16,8 +16,10 @@ async function prepare(retryDrawing=false){
  showDrawing(plan.secret?'hold':'qr')
 }
 function showDrawing(mode){
+ drawingMode=mode
+ if(mode==='hold'||mode==='qr')window.polls?.clearDrawing?.()
  const heading='<section class="box intro drawingBrief"><div class="over">Только для напарника художника</div><h2>Секретное задание</h2>'
- const readyRow=`<div class="row">${btn('changePic','Другое слово')}${mainButton('startDraw','Я запомнил')}</div>`
+ const readyRow=drawingRules(current())+`<div class="row">${mainButton('startDraw','Я запомнил')}</div>`
  // A sleeping phone must never turn a private card into a public QR automatically.
  if(mode==='phone'||mode==='offline'){
   const sent=mode==='phone'
@@ -34,15 +36,13 @@ function showDrawing(mode){
  }
  let code=''
  if(mode==='qr'){
-  const qr=qrcode(0,'M');qr.addData(secretWord);qr.make()
-  code=`<div id="qr">${qr.createSvgTag(5,20)}</div><p>Напарник, считай код камерой. В нём само слово, без интернета. Остальные не сканируют.</p>`
+  code=drawingQR()+'<p>Напарник, считай код камерой. В нём само слово. Остальные не сканируют.</p>'
  }
  screen('secret',`${heading}${code}
  <p class="soft">Без телефона? Все, кроме напарника, закрывают глаза. Удерживайте пробел или кнопку ниже.</p>
  <button id="reveal">Удерживать для показа</button>
  ${readyRow}</section>`)
- $('reveal').onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();$('reveal').setPointerCapture(e.pointerId);reveal(true)}
- $('reveal').onlostpointercapture=()=>reveal(false)
+ drawingRevealButton()
  if(mode==='qr'&&window.teddy?.active())say('drawQR')
 }
 function reveal(on){if($('reveal'))$('reveal').textContent=on?secretWord:'Удерживать для показа'}
@@ -60,25 +60,33 @@ function launch(){
  <div class="giftRows">${[1,2,3,4].map(n=>`<b id="giftRow${n}">${n}</b>`).join('')}</div>
  <div class="packages">${[...boxKeys].map((k,i)=>`<div id="box${i}">${art(3)}<kbd>${k}</kbd></div>`).join('')}</div>
  </div><aside class="giftCue"><div class="over">Подсказка</div><div id="giftClue"></div></aside>`,
- '<canvas id="paper" width="1600" height="720"></canvas>',
+ '<canvas id="paper" width="1600" height="720"></canvas><aside id="drawPanel" hidden></aside><b id="drawNotice" aria-live="polite"></b>',
  '<div id="midnight"></div>'
  ]
  const actions=[
  'ЛКМ · поймать шар'+(g.cost?'　 ·　 Промах −'+g.cost+' с':''),
- hints[1],
- `<div class="wordControls"><span><kbd>ЛКМ</kbd> Верно +1</span><span><kbd>ПКМ</kbd> Пропуск −${g.skip} с</span><span><kbd>Пробел</kbd> Судья · запрет${g.fine?' −'+g.fine:''}</span></div>`,
+ hints[1]+(g.cost?'　 ·　 Сугроб −'+g.cost+' с':''),
+ `<div class="wordControls"><span><kbd>ЛКМ</kbd> Верно +1</span><span><kbd>ПКМ</kbd> Пропуск −${g.skip} с</span><span><kbd>Пробел</kbd> Судья · запрет${g.fine?' −'+g.fine+' с':''}</span></div>`,
  'Ряды считаем сверху, столбцы — слева'+(g.cost?'　 ·　 Ошибка −'+g.cost+' с':''),
- '<span>ЛКМ · Рисовать　 ПКМ · Отмена</span>'+btn('freshPaper','Чистый лист','small','title="Начать рисунок заново. ПКМ вернёт рисунок"')+btn('guess','Пробел · Угадал!','cyan'),
+ g.id===4?drawingFooter(g):'',
  'Игрок с мышкой · ЛКМ　　 Второй игрок · Пробел'
  ]
- screen('playing',`<div id="hud"><div>${badge(team(q.id))}${esc(displayName(team(q.id)))}</div><strong id="timer"></strong><div><span id="points"></span>${[2,5].includes(g.id)?'<small>Esc · пауза</small>':btn('pause',svg('pause'),'circle','title="Esc · пауза"')}</div></div>
+ screen('playing',`<div id="hud"><div>${badge(team(q.id))}${esc(displayName(team(q.id)))}</div><strong id="timer"></strong><div><span id="points"></span>${[2,5].includes(g.id)?'<small>Tab / Esc · пауза</small>':(g.id===0?'<small>Tab · пауза</small>':'')+btn('pause',svg('pause'),'circle','title="Tab / Esc · пауза"')}</div></div>
  <div id="barTime"></div><section id="arena" class="game${g.id}">${fields[g.id]}</section><footer>${actions[g.id]}</footer><div id="counter"></div>`)
  settings.silent=g.id===5;audio.mix()
  if(g.id===0){ball=$('ball');R.x=.5;R.y=.5;placeBall()}
- if(g.id===1){R.sled=createSled($('lake'),g.level,T.seed+q.num,n=>{game.hits+=n;game.misses+=1-n;audio.fx(n?'hit':'miss');points();if(n)R.lastSuccess=performance.now();liveComment(n?'gift':'drift')});R.sled.frame(0)}
+ if(g.id===1){
+  R.sled=createSled($('lake'),g.level,T.seed+q.num,n=>{
+   if(run!=='active'||performance.now()>=R.end)return
+   if(n){game.hits++;R.lastSuccess=performance.now()}
+   else {game.misses++;R.end-=1000*(g.cost||0);stageEffect('miss')}
+   audio.fx(n?'hit':'miss');points(!!n);liveComment(n?'gift':'drift')
+  },g.cost)
+  R.sled.frame(0)
+ }
  if(g.id===2)nextCard()
  if(g.id===3)nextBox()
- if(g.id===4)initPaper()
+ if(g.id===4){R.cards=1;initPaper()}
  decorate(g.id);points();countdown()
 }
 function countdown(){
@@ -114,9 +122,12 @@ function tick(){
  if(run!=='active')return
  const left=R.end-now
  if(left<=(R.id===5?-5000:0))return endGame()
- if(R.sled)R.sled.frame(Math.min((now-R.prev)/1000,.09))
+ if(R.sled){
+  R.sled.frame(Math.min((now-R.prev)/1000,.09))
+  if(R.end<=now)return endGame()
+ }
  R.prev=now
- updateClock(left)
+ updateClock(R.end-now)
  R.graphics?.render(now,left)
  if(now-(R.checked||0)>550){R.checked=now;liveComment('idle')}
  frameId=requestAnimationFrame(tick)
@@ -140,12 +151,11 @@ function updateClock(left){
 }
 function value(){
  if(R.id===5)return sum(R.stamps.map(s=>s===null?(R.g.time+5)*1000:Math.abs(s)))
- if(R.id===4)return game.hits?100+game.seconds:0
- return Math.max(0,game.hits-game.fouls*(R.g.fine||0))
+ return game.hits
 }
-function points(){
- if(run==='active'&&game.hits)stageEffect('score')
- $('points').textContent=R.id===5||R.id===4?'':`Очки　${value()}`
+function points(scored=true){
+ if(scored&&run==='active'&&game.hits)stageEffect('score')
+ $('points').textContent=R.id===5?'':`Очки　${value()}`
 }
 function canPlay(){
  if(run!=='active')return false
@@ -165,11 +175,13 @@ function pause(){
  R.drawing=false
  for(const key of ['KeyA','KeyD','KeyR','KeyF'])R.sled?.key(key,false)
  const restart=R.id===5
+ window.roundFocus?.paused()
  openModal(`<h2>Пауза</h2><p>${restart?'Чтобы не сбить отсчёт, финальная попытка начнётся заново.':titles[R.id]}</p>${mainButton('continue',restart?'Начать заново':'Продолжить')}
  <div class="row">${btn('music','Музыка')}${btn('sound','Звуки')}</div>
  ${btn('abandon','Отменить попытку','ghost')}`)
  modal.querySelector('.close').hidden=true
  modal.oncancel=e=>e.preventDefault()
+ window.roundFocus?.dialog()
 }
 function unlock(){if(document.pointerLockElement)document.exitPointerLock()}
 function leavePause(){
@@ -181,7 +193,12 @@ function endGame(){
  run='ended';cancelAnimationFrame(frameId);unlock()
  const r=game
  if(R.id===5)r.stamps=R.stamps.map(s=>s??(R.g.time+5)*1000)
- if(R.id===4){window.polls?.clearDrawing();r.answer=secretWord;r.seconds??=0}
+ if(R.id===4){
+  ++secretVersion;window.polls?.clearDrawing();clearTimeout(R.drawMessage)
+  // The last answer becomes public in review. A full replay needs a new one.
+  r.answer=secretWord
+  drawingTurns.delete(R.g)
+ }
  r.value=value()
  T.review=r;save();audio.fx('end');review(true)
 }
@@ -193,12 +210,12 @@ function review(fresh=false){
  screen('review',`<div class="box intro">
  <div class="over">${titles[id]}　·　${r.num} / ${g.turns}</div>
  <h2>${esc(displayName(team(r.id)))}</h2>
- ${id===4?`<p>Задание — <b class="gold">${esc(r.answer)}</b></p>`:''}
+ ${id===4?`<p>Последнее задание — <b class="gold">${esc(r.answer)}</b></p>`:''}
  <div class="result">${scoreText(r.value,id)}</div>
- <div class="soft">${final?'Сумма отклонений':id===4?'100 за ответ + остаток секунд':'Очки за попытку'}</div>
+ <div class="soft">${final?'Сумма отклонений':id===4?'По 1 за рисунок · Пропусков '+r.misses+' · −'+r.misses*drawingCost(g)+' с':'Очки за попытку'}</div>
  ${final?`<div class="row">${r.stamps.map((s,i)=>`<div class="keys">${['ЛКМ','Пробел'][i]} · ${s===(g.time+5)*1000?'пропуск':(s>0?'+':'')+(s/1000).toFixed(3)+' с'}</div>`).join('')}</div>`:
- `<div class="judges">${edit('hits',id===4?'Угадали':id===2?'Ответы':'Попадания')}${id===2?edit('fouls',`Нарушения (−${g.fine})`):''}</div>
- ${[0,1,2,3].includes(id)?`<div class="soft">${['Промахов','Сугробов','Пропусков','Ошибок'][id]} — ${r.misses}${id===2?' · −'+r.misses*g.skip+' с':''}</div>`:''}`}
+ `<div class="judges">${edit('hits',id===4?'Угадали':id===2?'Ответы':'Попадания')}</div>
+ ${[0,1,2,3].includes(id)?`<div class="soft">${['Промахов','Сугробов','Пропусков','Ошибок'][id]} — ${r.misses}${id===2?' · Нарушений — '+r.fouls:''} · Штраф −${id===2?r.misses*g.skip+r.fouls*g.fine:r.misses*(g.cost||0)} с</div>`:''}`}
 
  <div class="row">${btn('retry','Переиграть')}${mainButton('accept','Засчитать')}</div>
  </div>`)
@@ -211,9 +228,10 @@ function review(fresh=false){
 }
 function adjust(k,delta){
  const r=T.review,g=current()
- r[k]=clamp(r[k]+delta,0,k==='hits'&&g.id===4?1:999)
+ if(k!=='hits'||g.id===5)return
+ r[k]=clamp(r[k]+delta,0,999)
  if(!r.hits)r.bonus=-1
- r.value=g.id===4?r.hits*(100+r.seconds):Math.max(0,r.hits-r.fouls*(g.fine||0))
+ r.value=r.hits
  save();review()
 }
 function accept(){
@@ -278,13 +296,16 @@ function wordAction(action){
  if(now<(R.cardLock||0))return
  R.cardLock=now+230
  game[action]++
- if(action==='misses')R.end-=R.g.skip*1000
+ if(action!=='hits'){
+  R.end-=(action==='misses'?R.g.skip:R.g.fine)*1000
+  stageEffect('miss')
+ }
  audio.fx(action==='hits'?'hit':action==='fouls'?'miss':'tap')
  if(!canPlay())return
  updateClock(R.end-performance.now())
- points();nextCard()
+ points(action==='hits');nextCard()
  const note=$('wordNotice')
- note.textContent=action==='hits'?'Верно · +1':action==='misses'?'Пропуск · −'+R.g.skip+' с':'Нарушение'+(R.g.fine?' · −'+R.g.fine:'')
+ note.textContent=action==='hits'?'Верно · +1':action==='misses'?'Пропуск · −'+R.g.skip+' с':'Нарушение'+(R.g.fine?' · −'+R.g.fine+' с':'')
  note.className=action==='hits'?'mint':'pink'
  clearTimeout(R.noticeTimer)
  R.noticeTimer=setTimeout(()=>{note.textContent=''},1200)
@@ -347,11 +368,10 @@ function initPaper(){
  paper.onlostpointercapture=()=>R.drawing=false
 }
 function guessed(){
- if(!canPlay())return
- game.hits=1;game.seconds=Math.ceil((R.end-performance.now())/1000);endGame()
+ drawAction(false)
 }
 Object.assign(commands,{
- play:prepare,changePic:prepare,retryDrawing:()=>prepare(true),drawCode:()=>showDrawing('qr'),drawHold:()=>showDrawing('hold'),startDraw:launch,accept,pause,
+ play:prepare,retryDrawing:prepare,drawCode:()=>showDrawing('qr'),drawHold:()=>showDrawing('hold'),startDraw:launch,accept,pause,
  continue:()=>{leavePause();if(R.id===5)launch();else countdown()},
  abandon:()=>{leavePause();if(R.id===4)window.polls?.clearDrawing();run='';ready()},
  less:k=>adjust(k,-1),more:k=>adjust(k,1),
@@ -414,5 +434,6 @@ document.addEventListener('keydown',e=>{
  if(R.id===2&&code==='Space')commands.foul()
  if(R.id===3&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^(Key[A-Z]|Digit[0-9])$/.test(code))pressBox(boxKeys.indexOf(code.at(-1)))
  if(R.id===4&&code==='Space')guessed()
+ if(R.id===4&&code==='KeyF'&&!e.ctrlKey&&!e.altKey&&!e.metaKey)drawAction(true)
  if(R.id===5&&code==='Space')stamp(1)
 })

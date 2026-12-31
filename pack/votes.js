@@ -53,7 +53,7 @@ window.polls=(()=>{
   const turn=nextTurn()
   if(!turn)return false
   drawingSent=true
-  const reply=changeDrawing('drawing',{id:practice?guest:turn.id,word})
+  const reply=changeDrawing('drawing',{id:practice?guest:turn.id,word,round:T.ballot?.round||''})
   const version=drawingVersion
   const sent=await reply
   // The host may have accepted the word just before the response timed out.
@@ -114,7 +114,7 @@ window.polls=(()=>{
  const step=n=>Math.min(n,5)
  const name=id=>id===guest?'Гости':displayName(team(id))
  const roster=()=>practice?[{id:guest,name:name(guest)}]:T.teams.map(t=>({id:t.id,name:displayName(t)}))
- const useGame=g=>g.id<=3
+ const useGame=g=>g.id<5
  const useDrawing=g=>g.id===4&&!g.secret
  function planned(){
   const mode=bridge?(draft.phoneMode??(draft.duo?'all':'off')):'off'
@@ -146,7 +146,8 @@ window.polls=(()=>{
    ${canVote?`<p>${scoring}</p>
    <p class="gold">За верный прогноз +1. За ошибку или пропуск 0.</p>
    <div class="setting"><label>Время на прогноз</label><div class="row">${[15,20,30,45].map(n=>btn('voteTime:'+n,n+' с',(draft.seconds||20)===n?'cyan':'')).join('')}</div></div>
-   <p class="soft">Ответы закрыты до конца выступления. Считаем сумму попыток после штрафов. В «Художнике» и финале прогнозов нет.</p>`:
+   ${draft.duo?'':`<div class="setting"><label>После первой пары</label><div class="row">${['Середина','Обгон','Рекорд'].map((title,i)=>btn('forecast:'+i,title,(draft.forecast||'half')===modes[i]?'cyan':'')).join('')}</div></div>`}
+   <p class="soft">${draft.duo?'Один прогноз на сумму попыток.':describe(draft.forecast)} В «Ровно в полночь» без прогнозов.</p>`:
     canDraw?'<p>Можно играть без прогнозов. Прочитайте слово на телефоне и скройте его от художника.</p>':
     '<p class="pink">Для пульта выберите конкурс с прогнозами или «Художника» с показом «Телефон или QR».</p>'}
    ${!bridge?'<p class="pink">Для подключения телефонов запустите «Снежная лига.exe». В отдельном HTML можно играть без телефонов.</p>':''}
@@ -269,11 +270,56 @@ window.polls=(()=>{
    update()
   }catch{toast('Проверьте выбранную сеть и повторите попытку.')}
  }
+ const modes=['half','previous','record']
+ function describe(mode){
+  const next=mode==='previous'?'Затем нужно обойти предыдущую пару.':mode==='record'?'Затем нужно установить новый рекорд конкурса.':'Затем нужно обойти середину. Для третьей пары берём среднее двух результатов, для четвёртой — результат второго места.'
+  return 'Первая пара играет на цель из настроек. '+next+' Равенство не считается обгоном.'
+ }
  function limit(g){
-  // The target stays fixed throughout the pair's attempts, including a retry.
-  const scale=g.id===0?[1.25,1,.78][g.level]*(1-.045*(g.cost-1)):
-    g.id===1?[1.2,1,.82][g.level]:g.id===2?1+.075*(3-g.ban)-.01*(g.skip-5):1-.04*g.cost
-  return Math.max(g.turns,Math.round([4,11.25,3,17][g.id]*scale*g.time*g.turns/45))
+  if(!useGame(g))return null
+  if(Number.isInteger(g.target)&&g.target>0)return g.target
+  // Seconds per success, including the expected cost of failed attempts.
+  // The sled benchmark comes from the 90-second course, not the turn average.
+  const seconds=[
+   ()=>[5.35,6.6,8.25][g.level]+.30*g.cost,
+   ()=>90/([38,37,36][g.level]-[.5,1,1.25][g.level]*(g.cost||0)),
+   ()=>14+g.ban*1.3+.22*g.skip+.10*g.fine,
+   ()=>3+.16*g.cost,
+   ()=>37+.2*g.skip
+  ][g.id]()
+  return Math.max(1,Math.round(g.time*g.turns/seconds))
+ }
+ function initialControl(g,i){
+  if(!useGame(g))return ''
+  const target=limit(g)
+  return `<div class="setting firstTarget"><label>Цель для первой пары</label><div class="row">
+    ${btn('firstGoal:'+i+':0','−','mini',target<=1?'disabled':'')}<b class="gold">${target}+</b>${btn('firstGoal:'+i+':1','+','mini',target>=999?'disabled':'')}
+    ${btn('firstGoal:'+i+':2','Авто',g.target?'':'cyan')}
+   </div></div>`
+ }
+ // Choose a boundary using only completed competitors in this stage. Store it
+ // on the ballot so a retry, a role change or a removal cannot move the goal.
+ function benchmark(g,results,mode){
+  if(!results.length)return {target:limit(g),label:'Стартовая цель',prompt:'Достигнут стартовой цели?'}
+  const sorted=[...results].sort((a,b)=>b-a),n=sorted.length+1
+  if(n===2||mode==='previous'){
+   const prev=results.at(-1)
+   return {target:prev+1,label:'Обогнать предыдущих',prompt:'Обгонят предыдущую пару? Её результат — '+prev+'.'}
+  }
+  if(mode==='record')return {target:sorted[0]+1,label:'Новый рекорд',prompt:'Побьют рекорд конкурса? Сейчас он равен '+sorted[0]+'.'}
+  const j=Math.floor(n/2),low=sorted[j-1]
+  if(n%2===0)return {target:low+1,label:'Войти в топ-'+j,prompt:'Обойдут границу топ-'+j+'? Сейчас на этом месте '+low+'.'}
+  const high=sorted[j]
+  return {target:Math.floor((low+high)/2)+1,label:'Выше середины',prompt:'Превысят середину между '+high+' и '+low+'?'}
+ }
+ function goal(q,g){
+  const results=[]
+  for(const id of T.order){
+   if(id===q.id||team(id).out)continue
+   const attempts=T.rounds.filter(r=>r.id===id)
+   if(attempts.length===g.turns)results.push(sum(attempts.map(r=>r.value)))
+  }
+  return benchmark(g,results,T.voting.mode)
  }
  function before(q,g){
   if(enabled()&&bound!==T){lobby();return true}
@@ -287,12 +333,12 @@ window.polls=(()=>{
    return false
   }
   if(prev&&prev.active===q.id&&prev.idx===T.idx&&(prev.locked||
-    prev.target===limit(g)&&prev.turns===g.turns&&prev.eligible.join()===eligible.join()))return false
+    prev.turns===g.turns&&prev.eligible.join()===eligible.join()))return false
   if(q.num>1){delete T.ballot;return false}
-  const target=limit(g)
-  const span=g.turns===2?'За две попытки':'За одну попытку'
-  T.ballot={idx:T.idx,active:q.id,turns:g.turns,eligible,target,seconds:T.voting.seconds,
-   round:crypto.randomUUID(),question:name(q.id)+' · '+titles[g.id]+'\n'+span+' наберут '+target+' или больше?',
+  const {target,label,prompt}=goal(q,g)
+  const span=g.turns===2?'Сумма двух попыток':'Одна попытка'
+  T.ballot={idx:T.idx,active:q.id,turns:g.turns,eligible,target,label,drawingRound:g.id===4,seconds:T.voting.seconds,
+   round:crypto.randomUUID(),question:name(q.id)+' · '+titles[g.id]+'\n'+prompt+' '+span+'.',
    yes:target+' и больше',no:'Меньше '+target,locked:false}
   save()
   return false
@@ -301,7 +347,7 @@ window.polls=(()=>{
   const b=T.ballot
   if(!b)return ''
   if(b.lost)return '<div class="soft">Связь прервалась. Эта попытка без прогноза.</div>'
-  return `<div class="pollStrip"><b id="pollHeadline">Прогнозы</b><span>${b.target}+ за ${b.turns===2?'две попытки':'попытку'}</span><span id="vcount">…</span><strong id="pollTime">…</strong></div>`
+  return `<div class="pollStrip"><b id="pollHeadline">Прогнозы</b><span>${esc(b.label||'Цель')} · <em>${b.target}+</em> ${b.turns===2?'за две попытки':''}</span><span id="vcount">…</span><strong id="pollTime">…</strong></div>`
  }
  function opening(){
   if(!T?.ballot||T.ballot.locked||!window.teddy?.active())return null
@@ -373,7 +419,7 @@ window.polls=(()=>{
   const reason=name(r.id)+' · '+total+' за '+(b.turns===2?'две попытки':'попытку')+'. Верно «'+(answer?b.yes:b.no)+'».'
   lockedAction(()=>call('result',{round:b.round,answer,reason}),s=>{
    // Only the confirmed outcome is stored. Nothing from a losing or absent voter is saved.
-   r.prediction={id:r.id,target:b.target,total,winners:s.winners,turns:b.turns}
+   r.prediction={id:r.id,target:b.target,total,winners:s.winners,turns:b.turns,label:b.label}
    T.rounds.push(r);T.review=null;T.showVote=true
    delete T.ballot;save()
    showResult(true,category(s,answer))
@@ -387,7 +433,7 @@ window.polls=(()=>{
   screen('voteResult',`<section class="box intro vResult">
    <div class="over">${titles[current().id]} · ${esc(name(p.id))}</div>
    <h2>${won.length?'Прогноз сбылся!':'Неожиданный результат!'}</h2>
-   <div class="actual"><b>${p.total}</b> за ${p.turns===2?'две попытки':'попытку'} · верно <span class="mint">«${p.total>=p.target?p.target+' и больше':'Меньше '+p.target}»</span></div>
+   <div class="actual">${esc(p.label||'Цель')} · ${p.target}+<br><b>${p.total}</b> за ${p.turns===2?'две попытки':'попытку'} · верно <span class="mint">«${p.total>=p.target?p.target+' и больше':'Меньше '+p.target}»</span></div>
    ${won.length?'<div class="awards">'+labels+'</div><p class="soft">По одному баллу за верный прогноз'+(practice?' · только в тесте':' · в зачёт конкурса')+'</p>':'<p>Никто не угадал. Все сохраняют свои очки.</p>'}
    ${mainButton('nextVote',nextTurn()?'Следующая команда':practice?'Дальше':'К итогам конкурса')}</section>`)
   if(fresh){
@@ -403,7 +449,7 @@ window.polls=(()=>{
  function breakdown(h){
   if(!h.forecasts?.length)return ''
   return '<div class="forecastLog"><h3>Прогнозы · по +1</h3>'+h.forecasts.map(p=>
-    `<p>${esc(name(p.id))} · ${p.total} ${p.total>=p.target?'≥':'&lt;'} ${p.target}　→　<span class="mint">${p.winners.map(i=>esc(name(i))).join(', ')||'Нет верных прогнозов'}</span></p>`
+    `<p>${esc(name(p.id))} · ${esc(p.label||'Цель')} · ${p.total} ${p.total>=p.target?'≥':'&lt;'} ${p.target}　→　<span class="mint">${p.winners.map(i=>esc(name(i))).join(', ')||'Нет верных прогнозов'}</span></p>`
    ).join('')+'</div>'
  }
  function valid(t,has){
@@ -414,6 +460,13 @@ window.polls=(()=>{
   return !t.showVote||!!t.rounds.at(-1)?.prediction
  }
  Object.assign(commands,{
+  firstGoal:(i,d)=>{
+   const g=draft.list[i]
+   if(d===2)delete g.target
+   else g.target=clamp(limit(g)+(d?1:-1),1,999)
+   options(i)
+  },
+  forecast:i=>{draft.forecast=modes[i];configure()},
   phones:configure,voteTime:n=>{draft.seconds=n;configure()},
   voting:i=>{
    draft.phoneMode=['off','all','drawing'][i]||'off'
@@ -436,5 +489,5 @@ window.polls=(()=>{
   if(!enabled()||bound===T||!T.review||!T.ballot?.locked)return false
   lobby();return true
  }
- return {planned,resumeRoom,enabled,practiceHint,button,before,access,opening,openPoll,detach,stage,strip,finishAttempt,showResult,testSummary,breakdown,valid,category,limit,sendDrawing,clearDrawing}
+ return {planned,resumeRoom,enabled,practiceHint,button,before,access,opening,openPoll,detach,stage,strip,finishAttempt,showResult,testSummary,breakdown,valid,category,limit,initialControl,benchmark,describe,sendDrawing,clearDrawing}
 })()

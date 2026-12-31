@@ -1,5 +1,5 @@
 // The host owns the round clock, inputs, pause and scoring. No timers or listeners here.
-function createSled(canvas, level, seed, award) {
+function createSled(canvas, level, seed, award, cost) {
   'use strict'
   const W = 1600, H = 720, TAU = Math.PI * 2
   const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
@@ -481,10 +481,16 @@ function createSled(canvas, level, seed, award) {
       cells.push({x:150 + column * 260, y:top + row * 185, ready:0})
     }
   }
-  // Keep the start and the first two gifts clear. Split the drifts across rows.
+  // One drift per column at most. The middle lane always has a way past
+  // the two flanking rows. Keep the start and both opening gifts clear.
   const usedColumns = new Set()
-  for (let i = 0; i < [2,3,4][difficulty]; i++) {
-    const row = [0,2,1,course() < .5 ? 0 : 2][i]
+  const driftRows = [0,2]
+  if (difficulty) {
+    const outer = course() < .5 ? 0 : 2
+    driftRows.push(1, outer)
+    if (difficulty === 2) driftRows.push(2 - outer)
+  }
+  for (const row of driftRows) {
     const choices = [0,1,2,3,4,5].filter(c =>
       !usedColumns.has(c) && !(row === 1 && (c === 2 || c === 3)) && !(row === 0 && c === 1))
     const column = choices[Math.floor(course() * choices.length)]
@@ -515,7 +521,7 @@ function createSled(canvas, level, seed, award) {
       particles.push({x, y, vx:cos(a)*speed, vy:sin(a)*speed-90, size:4+fx()*7,
         color:colors[i%colors.length], life:.48 + fx() * .23, t:0, good})
     }
-    particles.push({x, y:y-40, vx:0, vy:-95, text:good ? '+1' : 'Сугроб!', life:.72, t:0, good})
+    particles.push({x, y:y-40, vx:0, vy:-95, text:good ? '+1' : cost ? '−'+cost+' с' : 'Сугроб!', life:.72, t:0, good})
   }
   function step(dt) {
     time += dt

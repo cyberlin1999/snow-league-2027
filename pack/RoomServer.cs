@@ -32,7 +32,7 @@ internal sealed class RoomServer : IDisposable
         public long Deadline;
         public int[] Eligible = new int[0];
         public Dictionary<int, bool> Votes = new Dictionary<int, bool>();
-        public bool Answer;
+        public bool Answer, DrawingRound;
         public int[] Winners()
         {
             return Eligible.Where(id => Votes.ContainsKey(id) && Votes[id] == Answer).ToArray();
@@ -310,8 +310,13 @@ internal sealed class RoomServer : IDisposable
                 ForgetDrawing();
                 if (op == "drawing")
                 {
-                    if (poll.Phase != "idle") return Error("closed");
                     int id = TeamId(Field(data, "id"));
+                    // A sealed artist ballot can coexist with the private hint.
+                    // Practice has one simulated audience handset (id 10).
+                    bool artist = poll.DrawingRound && poll.Phase == "lock" &&
+                        (id == poll.Active || (id == 10 && teams.Count() == 1)) &&
+                        poll.Round == (Field(data, "round") as string);
+                    if (poll.Phase != "idle" && !artist) return Error("closed");
                     Team target = teams.FirstOrDefault(t => t.Id == id);
                     if (target == null || target.Token == null || heartbeat - target.LastSeen >= 3500)
                         return Error("offline");
@@ -328,7 +333,7 @@ internal sealed class RoomServer : IDisposable
                     Round = Text(data, "round", 180), Active = TeamId(Field(data, "active")),
                     Question = Text(data, "question", 1024), Yes = Text(data, "yes", 180),
                     No = Text(data, "no", 180), Eligible = List(data, "eligible").Select(TeamId).OrderBy(i => i).ToArray(),
-                    Phase = "poll"
+                    Phase = "poll", DrawingRound = true.Equals(Field(data, "drawingRound"))
                 };
                 if (next.Eligible.Distinct().Count() != next.Eligible.Length ||
                     next.Eligible.Any(id => id == next.Active || !teams.Any(t => t.Id == id))) return Error("invalid");
@@ -356,6 +361,7 @@ internal sealed class RoomServer : IDisposable
                     if (!(Field(data, "answer") is bool)) return Error("invalid");
                     poll.Reason = Text(data, "reason", 1024);
                     poll.Answer = (bool)data["answer"];
+                    ForgetDrawing();
                     poll.Phase = "result";
                 }
             }

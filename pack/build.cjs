@@ -28,13 +28,13 @@ const js=[
  `const WORDS=${JSON.stringify(words)}, PICS=${JSON.stringify(pictures)}, AIM=${JSON.stringify(aim)}`,
  read('pack/music.js'),
  `const VOICES=${JSON.stringify(voices)}, LINES=${read('pack/lines.json')}, TEDDY=${JSON.stringify(meta)}`,
- ball,read('pack/sled.js'),read('pack/league.js'),read('pack/play.js'),read('pack/host.js'),read('pack/teddy/host-teddy.js'),read('pack/votes.js')
+ ball,read('pack/sled.js'),read('pack/league.js'),read('pack/play.js'),read('pack/drawing.js'),read('pack/host.js'),read('pack/teddy/host-teddy.js'),read('pack/votes.js')
 ].join('\n;\n')
-const scripts=['plombir','theatre','costume','body3d','face3d','props3d','clock3d','scene','show','transition','preview','tutorial-action','tutorial-table','lesson']
+const scripts=['plombir','theatre','costume','body3d','face3d','props3d','clock3d','scene','show','transition','preview','tutorial-action','tutorial-table','lesson','focus']
 const script=read('node_modules/three/build/three.min.js')+'\n;'+js+'\n;'+scripts.map(n=>read('pack/'+n+'.js')).join('\n;')
 licenses+=read('node_modules/three/LICENSE')
 new Function(script)
-const css=fonts+['style','scene','votes','preview','transition','lesson','studio'].map(s=>read('pack/'+s+'.css')).join('\n').replace(/studio\.webp/g,()=> 'data:image/webp;base64,'+data('art/studio.webp')).replace(/(league|games|stage)\.png/g,p=>'data:image/png;base64,'+data('art/'+p))
+const css=fonts+['style','scene','votes','preview','transition','lesson','studio','drawing'].map(s=>read('pack/'+s+'.css')).join('\n').replace(/studio\.webp/g,()=> 'data:image/webp;base64,'+data('art/studio.webp')).replace(/(league|games|stage)\.png/g,p=>'data:image/png;base64,'+data('art/'+p))
 const html=read('pack/index.html').replace('<!--symbols-->',()=>icons).replace('/*css*/',()=>css).replace('/*js*/',()=>script).replace('<!--license-->',()=>'<!--'+licenses+read('pack/qr-license.txt')+'-->')
 fs.mkdirSync(dist,{recursive:true})
 fs.writeFileSync(dist+'/Снежная лига.html',html)
